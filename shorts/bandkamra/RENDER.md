@@ -34,3 +34,16 @@ The finished film is `remotion\out\bandkamra\bandkamra_2k.mp4`.
 
 Rebuilding the sound (optional, needs Python with numpy + scipy + soundfile): `cd shorts/bandkamra/audio; python score_mix.py`.
 Rebuilding the voice track: `cd shorts/bandkamra/voice; python assemble.py`.
+
+## The 3 promo Shorts (vertical 1080 x 1920)
+
+Rendered here already: `shorts/bandkamra/shorts/short1.mp4`, `short2.mp4`, `short3.mp4` (with sound, ready to upload).
+To render them again on your PC (from the `remotion` folder), for each n = 1, 2, 3:
+
+```powershell
+npx.cmd remotion render src/index.ts BandKamraShort1 out/bandkamra/short1_silent.mp4 --codec h264 --crf 16 --concurrency=4
+```
+```powershell
+npx.cmd remotion ffmpeg -i out/bandkamra/short1_silent.mp4 -i ../shorts/bandkamra/shorts/audio/short1.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -shortest out/bandkamra/short1.mp4
+```
+(change the `1` to `2` and `3` for the other two)

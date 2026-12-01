@@ -175,5 +175,19 @@ function diary(g, o = {}) {
   for (const s of [-1, 1]) ell(g, 960 + s * 760, 760, 120, 150, "#c98d66", 6);
 }
 
+/** Short 1's opening: Riya sitting on a bench in the dark classroom, seen from behind; fl = flicker darkness 0..1 */
+function riyaSitting(g, o = {}) {
+  haunted(g, { riya: false }); night();
+  horror(g, 960, 640, 900);
+  const h = 640, feet = 1150;
+  person(g, 960, feet, h, "ghost", "stand", "hollow", { back: true });
+  const seat = feet - 0.46 * h;
+  rect(g, 600, seat - 70, 720, 64, "#4a3424", 5);
+  for (let k = 0; k < 3; k++) rect(g, 610, seat + k * 56, 700, 44, k % 2 ? "#3a2a20" : "#43301f", 4);
+  rect(g, 600, seat + 168, 720, 30, "#2e2118", 4);
+  for (const x of [620, 1270]) rect(g, x, seat - 70, 30, 360, "#2a1e16", 3);
+  g.fillStyle = `rgba(0,0,0,${(0.3 + 0.5 * (o.fl ?? 0)).toFixed(3)})`; g.fillRect(0, 0, W, H);
+  horror(g, 960, 560, 700);
+}
 
-export { A, W, H, poly, rect, glow, night, day, zoom, post, cu, memory, extNight, extDay, office, staffNight, stairs, corr, door, danger, horror, tilt, coverFace, bell, classroom, repairs, locked, haunted, diary };
+export { riyaSitting, A, W, H, poly, rect, glow, night, day, zoom, post, cu, memory, extNight, extDay, office, staffNight, stairs, corr, door, danger, horror, tilt, coverFace, bell, classroom, repairs, locked, haunted, diary };
