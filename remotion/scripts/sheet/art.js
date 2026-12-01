@@ -326,6 +326,9 @@ function stack(a, b, title) {
   g.fillStyle = "#0c0d12"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#e8e4f0"; g.font = "bold 44px sans-serif"; g.fillText(title, 30, 60);
   g.drawImage(a, 0, 90); g.drawImage(b, 0, 90 + H); return c.toDataURL("image/jpeg", 0.9);
 }
+window.ART = { person, beam, sky, stars, moon, cloud, tree, grain, vignette, fog, school, streetlamp, corridor, ell, line, qline, part, limb, PAL, mk, W, H, rnd, shadeC, mixC,
+  setSil: (v) => { SIL = v; }, setSeed: (v) => { seed = v; }, setNight: (v) => { NIGHT = v; }, setRim: (c) => { RIM = c; }, setLight: (x, y) => { LX = x; LY = y; } };
+if (!window.PLATES) return;
 const out = {};
 out.A = stack(sceneCast("A"), sceneSchool("A"), "Style A — Painted horror (moonlight, cel shading, fog)");
 out.B = stack(sceneCast("B"), sceneSchool("B"), "Style B — Shadow puppet (silhouettes, glowing eyes, sunset-red sky)");
