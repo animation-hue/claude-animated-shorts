@@ -2,3 +2,4 @@ shorts/samosa/audio/stem_*.wav
 shorts/samosa/audio/run.log
 shorts/samosa/audio/__pycache__/
 remotion/scripts/sheet/chars.js
+remotion/scripts/sheet/dbg.cjs
