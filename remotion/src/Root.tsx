@@ -7,6 +7,7 @@ import { InjectionShort, INJECTION_FRAMES } from "./videos/injection/Injection";
 import { FriendsShort, FRIENDS_FRAMES } from "./videos/friends/Friends";
 import { KarelaFilm, KARELA_FRAMES } from "./videos/karela/Karela";
 import { SamosaFilm, SAMOSA_FRAMES } from "./videos/samosa/Samosa";
+import { BandKamraFilm, BANDKAMRA_FRAMES } from "./videos/bandkamra/BandKamra";
 
 export const Root: React.FC = () => (
   <>
@@ -23,6 +24,8 @@ export const Root: React.FC = () => (
     <Composition id="KarelaFilm2K" component={KarelaFilm} durationInFrames={KARELA_FRAMES} fps={24} width={2560} height={1440} />
     <Composition id="SamosaFilm" component={SamosaFilm} durationInFrames={SAMOSA_FRAMES} fps={24} width={1920} height={1080} />
     <Composition id="SamosaFilm2K" component={SamosaFilm} durationInFrames={SAMOSA_FRAMES} fps={24} width={2560} height={1440} />
+    <Composition id="BandKamraFilm" component={BandKamraFilm} durationInFrames={BANDKAMRA_FRAMES} fps={24} width={1920} height={1080} />
+    <Composition id="BandKamraFilm2K" component={BandKamraFilm} durationInFrames={BANDKAMRA_FRAMES} fps={24} width={2560} height={1440} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
