@@ -1,0 +1,17 @@
+[distant, pleading] मैडम... मैडम... दरवाजा खोलिए!
+
+[scared, pleading] सर... हमें बाहर निकालिए!
+
+[soft, eerie, whispering] सर... आज तो दरवाजा खोल दीजिए...
+
+[sad, eerie, soft] सर... आप भी मुझे छोड़कर चले जाएंगे?
+
+[sad, hollow] मैं पंद्रह साल से यहीं इंतजार कर रही हूं... सब चले गए... लेकिन मैं यहीं रह गई।
+
+[gentle, grateful] धन्यवाद सर... अब मैं घर जा सकती हूं।
+
+[whispering, creepy] सर... आज रात फिर मिलेंगे।
+
+[giggles softly] ही... ही... ही...
+
+[laughs creepily, evil laugh] हा... हा... हा... हाहाहाहा!
