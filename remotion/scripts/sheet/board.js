@@ -12,6 +12,10 @@ const zoom = (g, cx, cy, k, fn) => { g.save(); g.translate(W / 2, H / 2); g.scal
 const post = (g, k = 0.7, gr = 14) => { grain(g, gr); vignette(g, k); };
 /** a close-up: the person drawn huge so the head and shoulders fill the frame (head top at y0) */
 const cu = (g, cx, who, expr, pose = "stand", size = 2700, y0 = 170) => person(g, cx, y0 + size, size, who, pose, expr);
+/** flashback: full colour, warm and soft like a memory - lifted blacks, a little bloom, a pale dreamy edge */
+const memory = (g) => { const id = g.getImageData(0, 0, W, H), d = id.data; for (let i = 0; i < d.length; i += 4) { const L = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+  d[i] = Math.min(255, 24 + 0.9 * (0.85 * d[i] + 0.15 * L) * 1.06); d[i + 1] = Math.min(255, 20 + 0.9 * (0.85 * d[i + 1] + 0.15 * L)); d[i + 2] = Math.min(255, 18 + 0.88 * (0.85 * d[i + 2] + 0.15 * L) * 0.92); } g.putImageData(id, 0, 0);
+  const gr = g.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 1.0); gr.addColorStop(0, "rgba(255,244,224,0)"); gr.addColorStop(1, "rgba(255,244,224,0.55)"); g.fillStyle = gr; g.fillRect(0, 0, W, H); grain(g, 8); };
 const sepia = (g) => { const id = g.getImageData(0, 0, W, H), d = id.data; for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], L = 0.3 * r + 0.59 * gg + 0.11 * b;
   d[i] = Math.min(255, 40 + L * 0.95); d[i + 1] = Math.min(255, 28 + L * 0.78); d[i + 2] = Math.min(255, 18 + L * 0.55); } g.putImageData(id, 0, 0); vignette(g, 0.85); };
 
@@ -66,6 +70,7 @@ function stairs(g) {
 }
 function corr(g, o = {}) {
   A.setSeed(23); corridor(g, "A"); night();
+  danger(g, 960, 410, 22, false);
   if (o.amit) { const t = person(g, o.ax ?? 960, 1060, o.ah ?? 520, "amit", "torch", o.expr ?? "fear"); if (t) beam(g, t[0], -1.6 + 0.3, 900, 0.08); }
 }
 function door(g, o = {}) {
@@ -79,12 +84,28 @@ function door(g, o = {}) {
     for (const [x, y] of [[620, 120], [990, 120], [620, 520], [990, 520]]) rect(g, x + dx, y, 310, 340, "#3e2a1e", 6);
     rect(g, 1240 + dx, 470, 60, 90, "#1a1410", 4); ell(g, 1270 + dx, 590, 26, 34, "#8a7a5a", 5); rect(g, 1255 + dx, 560, 30, 12, "#6a5a40");   // latch + padlock
     for (let k = 0; k < 12; k++) line(g, [[560 + dx + A.rnd() * 800, 60 + A.rnd() * 880], [560 + dx + A.rnd() * 800, 60 + A.rnd() * 880]], 1.5, "rgba(20,12,8,0.5)");
+    danger(g, 960 + dx, 330, 120, true, 800, 880, 560 + dx, 60);
+    for (let k = 0; k < 8; k++) ell(g, 1270 + dx - 12 * Math.sin(k * 0.8), 610 + k * 26, 12, 9, null, 6);   // chain under the padlock
   }
   if (o.light) { rect(g, 560, 930, 800, 10, "#ffd58a"); glow(g, 960, 960, 600, "rgba(255,200,120,0.6)"); }
   if (o.knock) for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; line(g, [[960 + Math.cos(a) * 90, 470 + Math.sin(a) * 90], [960 + Math.cos(a) * 170, 470 + Math.sin(a) * 170]], 9, "#e8e2d2"); }
   if (o.diary) { g.save(); g.translate(1000, 1000); g.rotate(-0.08); rect(g, -160, -40, 320, 70, "#7a262c", 5); rect(g, -100, -30, 140, 26, "#e2d4b6", 2); g.restore(); for (let k = 0; k < 4; k++) line(g, [[820 - k * 60, 990], [760 - k * 60, 990]], 6, "rgba(230,220,200,0.6)"); }
   if (o.ghost) { const gx = 960; person(g, gx, 930, 470, "ghost", "stand", "hollow"); coverFace(g, gx, 930, 470); }
 }
+/** danger: a yellow warning triangle with a skull + crossbones (a symbol, no letters), crossed warning tape, a chained padlock */
+function danger(g, x, y, s, tape = true, w = 800, h = 880, x0 = 560, y0 = 60) {
+  if (tape) for (const [a, c] of [[[x0 - 30, y0 + 120], [x0 + w + 30, y0 + h - 160]], [[x0 + w + 30, y0 + 120], [x0 - 30, y0 + h - 160]]]) {
+    g.save(); const ang = Math.atan2(c[1] - a[1], c[0] - a[0]), L = Math.hypot(c[0] - a[0], c[1] - a[1]); g.translate(a[0], a[1]); g.rotate(ang);
+    g.fillStyle = "#f2c21e"; g.fillRect(0, -s * 0.16, L, s * 0.32); g.fillStyle = "#16121a"; for (let k = 0; k < L; k += s * 0.5) { g.beginPath(); g.moveTo(k, -s * 0.16); g.lineTo(k + s * 0.2, -s * 0.16); g.lineTo(k + s * 0.08, s * 0.16); g.lineTo(k - s * 0.12, s * 0.16); g.closePath(); g.fill(); }
+    g.restore(); }
+  g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s * 1.05, y + s * 0.8); g.lineTo(x - s * 1.05, y + s * 0.8); g.closePath(); g.fillStyle = "#f2c21e"; g.fill(); g.lineWidth = s * 0.12; g.strokeStyle = "#16121a"; g.lineJoin = "round"; g.stroke();
+  ell(g, x, y + s * 0.05, s * 0.3, s * 0.28, "#16121a"); g.fillStyle = "#16121a"; g.fillRect(x - s * 0.16, y + s * 0.25, s * 0.32, s * 0.16);
+  ell(g, x - s * 0.12, y + s * 0.02, s * 0.08, s * 0.09, "#f2c21e"); ell(g, x + s * 0.12, y + s * 0.02, s * 0.08, s * 0.09, "#f2c21e");
+  for (const sd of [-1, 1]) { line(g, [[x - s * 0.5 * sd, y + s * 0.45], [x + s * 0.5 * sd, y + s * 0.7]], s * 0.09, "#16121a"); }
+}
+/** horror light on a floating figure: cold green underlight, a red back glow, dark falloff */
+function horror(g, x, y, r = 700) { glow(g, x, y + r * 0.45, r * 0.8, "rgba(80,255,190,0.32)"); glow(g, x, y - r * 0.2, r, "rgba(255,30,40,0.22)"); }
+const tilt = (g, a, k, fn) => { g.save(); g.translate(W / 2, H / 2); g.rotate(a); g.scale(k, k); g.translate(-W / 2, -H / 2); fn(); g.restore(); };
 /** Riya seen from behind: the head becomes hair */
 function coverFace(g, cx, feet, h) {
   const top = feet - h, chin = feet - (1 - 0.235) * h, hh = (chin - top) / 2, hw = 0.42 * (chin - top);
@@ -100,7 +121,7 @@ function classroom(g) {
   day(); A.setSeed(31); rect(g, 0, 0, W, H, "#d8c8a0"); rect(g, 0, 700, W, 380, "#9a7a52");
   rect(g, 440, 110, 1040, 400, "#2f4a3a", 10); for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(520, 190 + k * 60); for (let x = 520; x < 1300; x += 30) g.lineTo(x, 190 + k * 60 + 8 * Math.sin(x * 0.07 + k)); g.lineWidth = 5; g.strokeStyle = "rgba(240,240,230,0.7)"; g.stroke(); }
   const kids = [[300, 880, 0], [760, 900, 1], [1180, 890, 2], [1620, 880, 3]];
-  kids.forEach(([x, y], i) => { person(g, x, y + 420, 560, i === 1 ? "riya" : "riya", "stand", "smile"); });
+  kids.forEach(([x, y], i) => { person(g, x, y + 420, 560, i === 1 ? "riya" : i === 3 ? "riya" : "boy", "stand", "smile", { skin: ["#c98d66", "#dca07a", "#b97a52", "#e0aa80"][i] }); });
   for (const [x, y] of kids) { rect(g, x - 220, y + 40, 440, 50, "#6e4a2e", 5); rect(g, x - 200, y + 90, 30, 200, "#5a3a24"); rect(g, x + 170, y + 90, 30, 200, "#5a3a24"); }
 }
 function repairs(g) {
@@ -123,8 +144,11 @@ function haunted(g, o = {}) {
   for (const [x, y] of [[200, 780], [380, 760], [1500, 790]]) { rect(g, x, y, 260, 40, "#3a2a20", 4); rect(g, x + 20, y + 40, 20, 160, "#2a1e16"); rect(g, x + 220, y + 40, 20, 160, "#2a1e16"); }
   for (let k = 0; k < 40; k++) ell(g, A.rnd() * W, A.rnd() * 900, 2, 2, "rgba(220,230,240,0.35)");
   if (o.riya !== false) {
+    const rx = o.rx ?? 900, rh = o.rh ?? 600, lift = o.float ?? 0, fy = 1000 - lift;
+    if (lift) ell(g, rx, 1005, rh * 0.16, rh * 0.03, "rgba(0,0,0,0.6)");     // her shadow far below her feet
+    if (o.horror) horror(g, rx, fy - rh * 0.5, rh * 1.3);
     g.save(); if (o.fade) g.globalAlpha = o.fade;
-    person(g, o.rx ?? 900, 1000, o.rh ?? 600, "ghost", "stand", o.rexpr ?? "hollow"); if (o.back) coverFace(g, o.rx ?? 900, 1000, o.rh ?? 600);
+    person(g, rx, fy, rh, "ghost", "stand", o.rexpr ?? "hollow", { back: !!o.back, turn: !!o.turn });
     g.restore();
   }
   if (o.amit) { const t = person(g, 260, 1180, 900, "amit", "torch", o.aexpr ?? "fear"); if (t) beam(g, t[0], -0.15, 900, 0.12); }
@@ -165,9 +189,9 @@ const S = [
   ["3", "02:05", "Close-up: Amit", "अमित डरकर पीछे हटता है।", "SFX तेज़ धड़कन", (g) => { corr(g); night(); cu(g, 960, "amit", "fear"); post(g, 0.85); }],
   ["4", "02:10", "Two-shot, office, morning", "अमित घबराया हुआ; प्रधानाचार्य का चेहरा उतर जाता है।", "AMIT: सर! कल रात ऊपर वाले कमरे से बच्चों की आवाजें…", (g) => { office(g, { aexpr: "fear", pexpr: "sad" }); grain(g, 8); vignette(g, 0.45); }],
   ["4", "02:20", "Close-up: Principal", "धीमी, भारी आवाज़।", "PRINCIPAL: 15 साल पहले… उसका नाम था रिया।", (g) => { office(g, { principal: false, amit: false }); day(); cu(g, 960, "principal", "sad"); grain(g, 8); vignette(g, 0.5); }],
-  ["4", "02:28", "FLASHBACK (sepia): classroom", "पुरानी कक्षा; छोटी रिया बेंच पर, मुस्कुराती हुई।", "VO / म्यूज़िक बॉक्स धुन", (g) => { classroom(g); sepia(g); }],
-  ["4", "02:38", "FLASHBACK: repairs, upstairs", "छुट्टी के बाद मरम्मत का काम; रिया अकेली ऊपर वाले कमरे की ओर।", "VO: एक दिन स्कूल की छुट्टी के बाद रिया गलती से…", (g) => { repairs(g); sepia(g); }],
-  ["4", "02:48", "FLASHBACK: locked in", "अंधेरे कमरे में रिया दरवाजे के पास, डरी हुई।", "VO: अगले दिन जब कमरा खोला गया, तब तक बहुत देर हो चुकी थी।", (g) => { locked(g); sepia(g); }],
+  ["4", "02:28", "FLASHBACK (colour, soft memory look): classroom", "पुरानी कक्षा; छोटी रिया बेंच पर, मुस्कुराती हुई।", "VO / म्यूज़िक बॉक्स धुन", (g) => { classroom(g); memory(g); }],
+  ["4", "02:38", "FLASHBACK: repairs, upstairs", "छुट्टी के बाद मरम्मत का काम; रिया अकेली ऊपर वाले कमरे की ओर।", "VO: एक दिन स्कूल की छुट्टी के बाद रिया गलती से…", (g) => { repairs(g); memory(g); }],
+  ["4", "02:48", "FLASHBACK: locked in", "अंधेरे कमरे में रिया दरवाजे के पास, डरी हुई।", "VO: अगले दिन जब कमरा खोला गया, तब तक बहुत देर हो चुकी थी।", (g) => { locked(g); memory(g); }],
   ["4", "02:55", "Two-shot, office", "अमित हैरान; प्रधानाचार्य चुप।", "AMIT: तो फिर रात में आवाजें किसकी आती हैं? (silence)", (g) => { office(g, { aexpr: "fear", pexpr: "sad" }); grain(g, 8); vignette(g, 0.5); }],
   ["5", "03:00", "Wide: corridor, midnight", "अमित टॉर्च और मोबाइल लेकर रुकता है; ठीक 12 बजते हैं।", "SFX घड़ी 12 बजाती है", (g) => { corr(g, { amit: true, ah: 700, ax: 700 }); post(g, 0.85); }],
   ["5", "03:08", "Insert: the school bell", "स्कूल की घंटी अपने आप बजने लगती है।", "SFX ट्रिंनन्न्न… (घंटी)", (g) => { bell(g); post(g, 0.8); }],
@@ -175,15 +199,17 @@ const S = [
   ["5", "03:30", "Insert: under the door", "दरवाजे के नीचे से एक पुरानी कॉपी बाहर सरकती है।", "SFX कागज़ की सरसराहट", (g) => { door(g, { light: true, diary: true }); post(g, 0.85); }],
   ["5", "03:40", "Close-up: the diary", "अमित डायरी खोलता है – आखिरी पन्ना।", "VO: डायरी के आखिरी पन्ने पर… | AMIT: मुझे अंधेरे से डर लगता है… कोई मुझे घर पहुंचा दो…", (g) => { diary(g); post(g, 0.7); }],
   ["5", "03:55", "Medium: the door shakes", "दरवाजा जोर-जोर से हिलता है।", "SFX धड़ाम! धड़ाम! धड़ाम!", (g) => { door(g, { shake: true, light: true, knock: true }); post(g, 0.9); }],
-  ["5", "04:05", "Wide: the door opens", "दरवाजा अपने आप खुलता है; अंदर स्कूल यूनिफॉर्म में एक बच्ची पीठ करके।", "RIYA: सर… आप भी मुझे छोड़कर चले जाएंगे?", (g) => { haunted(g, { back: true, amit: true }); post(g, 0.85); }],
-  ["6", "04:15", "Close-up: Riya turns", "पीला चेहरा, खाली आंखें।", "AMIT: त… तुम रिया हो?", (g) => { haunted(g, { riya: false }); night(); cu(g, 960, "ghost", "hollow", "stand", 2100, 140); post(g, 0.9); }],
-  ["6", "04:25", "Two-shot", "रिया उदास; अमित की आंखों में आंसू।", "RIYA: मैं 15 साल से यहीं इंतजार कर रही हूं… | AMIT: अब तुम्हें अकेले नहीं रहना पड़ेगा।", (g) => { haunted(g, { amit: true, aexpr: "sad", rexpr: "sad", rx: 1100, rh: 640 }); post(g, 0.8); }],
-  ["6", "04:40", "Medium: lights flicker", "लाइटें जल-बुझती हैं, तेज़ हवा; रिया मुस्कुराती है।", "RIYA: धन्यवाद सर… अब मैं घर जा सकती हूं। | SFX हवा, बल्ब की चटक", (g) => { haunted(g, { rexpr: "smile", flicker: true }); post(g, 0.85); }],
-  ["6", "04:50", "Wide: white light", "खिड़की खुलती है, सफेद रोशनी भर जाती है, रिया गायब।", "SFX हवा का झोंका, शांत स्वर", (g) => { haunted(g, { white: true, fade: 0.35, rexpr: "smile" }); grain(g, 8); }],
+  ["5", "04:05", "Low angle, Dutch tilt: the door opens", "दरवाजा अपने आप खुलता है। अंदर रिया हवा में तैर रही है, पीठ कैमरे की ओर; नीचे हरी, पीछे लाल डरावनी रोशनी।", "RIYA: सर… आप भी मुझे छोड़कर चले जाएंगे? | SFX दरवाजे की चरमराहट, धीमी गूंज", (g) => { tilt(g, -0.1, 1.12, () => haunted(g, { back: true, amit: true, float: 150, horror: true, rh: 640 })); post(g, 0.9); }],
+  ["6", "04:12", "Close, low angle: only her head turns", "शरीर अब भी पीठ किए; सिर्फ सिर धीरे-धीरे पूरा पीछे घूमकर कैमरे की ओर – खाली आंखें।", "SFX हड्डियों की चटक, सन्नाटा | AMIT: त… तुम रिया हो?", (g) => { tilt(g, 0.12, 1.0, () => { haunted(g, { riya: false }); night(); horror(g, 960, 700, 1400); person(g, 960, 1960, 1650, "ghost", "stand", "hollow", { back: true, turn: true, clear: true }); }); post(g, 0.95); }],
+  ["6", "04:18", "Wide, low angle: then the body turns", "अब पूरा शरीर घूमता है; रिया हवा में, हाथ ढीले, कमरे में टिमटिमाती हरी-लाल रोशनी।", "RIYA: मैं 15 साल से यहीं इंतजार कर रही हूं… सब चले गए…", (g) => { tilt(g, -0.06, 1.1, () => haunted(g, { float: 170, horror: true, rexpr: "sad", rh: 680 })); post(g, 0.9); }],
+  ["6", "04:25", "Two-shot", "रिया हवा में उदास; अमित की आंखों में आंसू।", "AMIT: अब तुम्हें अकेले नहीं रहना पड़ेगा।", (g) => { haunted(g, { amit: true, aexpr: "sad", rexpr: "sad", rx: 1100, rh: 640, float: 120, horror: true }); post(g, 0.85); }],
+  ["6", "04:40", "Medium: lights flicker", "लाइटें जल-बुझती हैं, तेज़ हवा; रिया मुस्कुराती है।", "RIYA: धन्यवाद सर… अब मैं घर जा सकती हूं। | SFX हवा, बल्ब की चटक", (g) => { haunted(g, { rexpr: "smile", flicker: true, float: 120, horror: true }); post(g, 0.85); }],
+  ["6", "04:50", "Wide: white light", "खिड़की खुलती है, सफेद रोशनी भर जाती है, रिया गायब।", "SFX हवा का झोंका, शांत स्वर", (g) => { haunted(g, { white: true, fade: 0.35, rexpr: "smile", float: 160 }); grain(g, 8); }],
   ["7", "05:00", "Two-shot, office, morning", "अमित पूरी घटना बताता है; प्रधानाचार्य हैरान।", "PRINCIPAL: क्या? तुमने उस कमरे का दरवाजा खोल दिया? | AMIT: जी सर… रिया चली गई है।", (g) => { office(g, { aexpr: "calm", pexpr: "fear" }); grain(g, 8); vignette(g, 0.45); }],
-  ["7", "05:08", "Close-up: Principal + key", "प्रधानाचार्य चाबी दिखाते हैं।", "PRINCIPAL: …उस कमरे की चाबी मेरे पास ही है… दरवाजा तो कल रात भी बाहर से बंद था!", (g) => { office(g, { principal: false, amit: false, key: true }); day(); cu(g, 960, "principal", "fear"); rect(g, 1380, 760, 40, 160, "#c9a23a", 4); ell(g, 1400, 740, 48, 48, null, 0); g.lineWidth = 14; g.strokeStyle = "#c9a23a"; g.beginPath(); g.arc(1400, 720, 48, 0, 7); g.stroke(); grain(g, 8); vignette(g, 0.5); }],
-  ["7", "05:18", "Close-up: Amit", "अमित का रंग उड़ जाता है; जेब में हाथ – रिया की डायरी।", "VO: अमित ने धीरे से अपनी जेब में हाथ डाला…", (g) => { office(g, { principal: false, amit: false }); night(); cu(g, 960, "amit", "fear", "diary"); g.fillStyle = "rgba(20,40,60,0.35)"; g.fillRect(0, 0, W, H); post(g, 0.7); }],
-  ["7", "05:24", "Insert: the last page", "आखिरी पन्ने पर एक नई लाइन लिखती जाती है (हस्तलिखित, लाल स्याही)।", "\"सर… आज रात फिर मिलेंगे।\" | SFX स्कूल की घंटी → काला पर्दा", (g) => { diary(g, { newLine: true }); post(g, 0.8); }],
+  ["7", "05:08", "Close-up: Principal + key", "प्रधानाचार्य चाबी दिखाते हैं।", "PRINCIPAL: …उस कमरे की चाबी मेरे पास ही है… दरवाजा तो कल रात भी बाहर से बंद था!", (g) => { office(g, { principal: false, amit: false, key: true }); day(); cu(g, 960, "principal", "fear"); rect(g, 1380, 760, 40, 160, "#c9a23a", 4); g.lineWidth = 14; g.strokeStyle = "#c9a23a"; g.beginPath(); g.arc(1400, 720, 48, 0, 7); g.stroke(); grain(g, 8); vignette(g, 0.5); }],
+  ["7", "05:16", "Close-up: Amit", "अमित का रंग उड़ जाता है; जेब में हाथ – रिया की डायरी।", "VO: अमित ने धीरे से अपनी जेब में हाथ डाला…", (g) => { office(g, { principal: false, amit: false }); night(); cu(g, 960, "amit", "fear", "diary"); g.fillStyle = "rgba(20,40,60,0.35)"; g.fillRect(0, 0, W, H); post(g, 0.7); }],
+  ["7", "05:21", "Insert: the last page", "आखिरी पन्ने पर एक नई लाइन लिखती जाती है (हस्तलिखित, लाल स्याही)।", "\"सर… आज रात फिर मिलेंगे।\" | SFX स्कूल की घंटी", (g) => { diary(g, { newLine: true }); post(g, 0.8); }],
+  ["7", "05:26", "JUMP SCARE: Riya's face pops up at the lens", "अचानक रिया का डरावना चेहरा कैमरे के बिल्कुल पास उछलकर आता है – हरी-लाल रोशनी, कैमरा झटका खाता है; वह डरावनी हंसी हंसती है। फिर काला पर्दा – THE END।", "SFX तेज़ स्टिंग + रिया की डरावनी हंसी (हा… हा… हा…) → सन्नाटा", (g) => { g.fillStyle = "#020304"; g.fillRect(0, 0, W, H); night(); horror(g, 960, 600, 1300); tilt(g, 0.08, 1.0, () => person(g, 960, 3060, 2900, "ghost", "stand", "laugh", { clear: true })); for (let k = 0; k < 6; k++) line(g, [[0, 120 + k * 170], [W, 100 + k * 170 + 30 * A.rnd()]], 3, "rgba(255,255,255,0.08)"); post(g, 0.95, 22); }],
 ];
 
 // ---------------- layout: 6 panels per sheet ----------------

@@ -36,11 +36,11 @@ const taperPath = (g, a, b, wa, wb) => { const dx = b[0] - a[0], dy = b[1] - a[1
 
 // ---------------- people ----------------
 // who: amit | principal | riya | ghost ; pose: stand | torch | diary ; expr: calm | fear | sad | stern | hollow | smile
-function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm") {
-  const kid = who === "riya" || who === "ghost", ghost = who === "ghost";
+function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm", o = {}) {
+  const kid = who === "riya" || who === "ghost" || who === "boy", ghost = who === "ghost", boy = who === "boy";
   const u = Hh / 100;
   const y = (f) => feet - f * Hh;
-  const skin = ghost ? "#c9d4d2" : who === "riya" ? "#dca07a" : who === "principal" ? "#b98060" : "#c98d66";
+  const skin = ghost ? "#c9d4d2" : boy ? (o.skin ?? "#c98d66") : who === "riya" ? (o.skin ?? "#dca07a") : who === "principal" ? "#b98060" : "#c98d66";
   const skinSh = ghost ? "#7d9194" : shadeC(skin, 0.7);
   const off = 2.2 * u;
   const P = kid ? { head: 0.235, sh: 0.755, hip: 0.46, knee: 0.24, shw: 10.5, waist: 8, hw: 9 } : { head: 0.172, sh: 0.8, hip: 0.49, knee: 0.27, shw: 11.2, waist: 8.8, hw: 9.2 };
@@ -53,7 +53,7 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm") {
   const pants = who === "amit" ? "#2f3440" : who === "principal" ? "#e6dfcc" : ghost ? "#8f9aa0" : "#f2f0ea";
   for (const s of [-1, 1]) {
     const hx = cx + s * 4.6 * u, ax = cx + s * 5.4 * u, ay = y(0.035);
-    if (kid) { // socks + thin legs below the pinafore
+    if (kid) { // socks + thin legs below the pinafore / shorts
       limb(g, [hx, y(0.3)], [ax, ay], (2.6 + 2.2) * u, ghost ? "#aab4b6" : "#f4f2ec");
       limb(g, [hx, y(0.3)], [ax, y(0.12)], (2.6 + 2.4) * u, skin);
     } else limb(g, [hx, hipY + 2 * u], [ax, ay], (4.6 + 3.0) * u, pants);
@@ -77,9 +77,10 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm") {
     if (!SIL) { for (let k = 0; k < 4; k++) ell(g, cx + 1 * u, shY + (4 + 7 * k) * u, 0.9 * u, 0.9 * u, "#d9b56a"); line(g, [[cx, shY + 1 * u], [cx, y(0.42)]], 1.2 * u, "#2a1e16"); }
   } else if (kid) {
     part(g, () => { g.moveTo(cx - P.shw * u, shY); g.lineTo(cx + P.shw * u, shY); g.lineTo(cx + P.waist * u, y(0.52)); g.lineTo(cx - P.waist * u, y(0.52)); g.closePath(); }, sleeve, { off });  // shirt
-    part(g, () => { g.moveTo(cx - 6.5 * u, y(0.68)); g.lineTo(cx + 6.5 * u, y(0.68)); g.lineTo(cx + 12 * u, y(0.29)); g.quadraticCurveTo(cx, y(0.27), cx - 12 * u, y(0.29)); g.closePath(); }, ghost ? "#3a4258" : "#273260", { off }); // pinafore
-    if (!SIL) { for (const s of [-1, 1]) line(g, [[cx + s * 5.5 * u, y(0.68)], [cx + s * 7.5 * u, shY + 1 * u]], 2.2 * u, ghost ? "#3a4258" : "#273260");
-      part(g, () => { g.moveTo(cx - 1.4 * u, shY + 1 * u); g.lineTo(cx + 1.4 * u, shY + 1 * u); g.lineTo(cx + 2.4 * u, y(0.62)); g.lineTo(cx, y(0.6)); g.lineTo(cx - 2.4 * u, y(0.62)); g.closePath(); }, ghost ? "#6a3d45" : "#c8202a", { off: off * 0.4, lw: 1.5 });
+    if (boy) part(g, () => { g.moveTo(cx - P.waist * u, y(0.52)); g.lineTo(cx + P.waist * u, y(0.52)); g.lineTo(cx + 9.5 * u, y(0.33)); g.lineTo(cx + 1 * u, y(0.33)); g.lineTo(cx, y(0.4)); g.lineTo(cx - 1 * u, y(0.33)); g.lineTo(cx - 9.5 * u, y(0.33)); g.closePath(); }, "#273260", { off }); // navy shorts
+    else part(g, () => { g.moveTo(cx - 6.5 * u, y(0.68)); g.lineTo(cx + 6.5 * u, y(0.68)); g.lineTo(cx + 12 * u, y(0.29)); g.quadraticCurveTo(cx, y(0.27), cx - 12 * u, y(0.29)); g.closePath(); }, ghost ? "#3a4258" : "#273260", { off }); // pinafore
+    if (!SIL) { if (!boy) for (const s of [-1, 1]) line(g, [[cx + s * 5.5 * u, y(0.68)], [cx + s * 7.5 * u, shY + 1 * u]], 2.2 * u, ghost ? "#3a4258" : "#273260");
+      if (!o.back) part(g, () => { g.moveTo(cx - 1.4 * u, shY + 1 * u); g.lineTo(cx + 1.4 * u, shY + 1 * u); g.lineTo(cx + 2.4 * u, y(0.62)); g.lineTo(cx, y(0.6)); g.lineTo(cx - 2.4 * u, y(0.62)); g.closePath(); }, ghost ? "#6a3d45" : "#c8202a", { off: off * 0.4, lw: 1.5 });
       if (ghost) for (let k = 0; k < 6; k++) ell(g, cx - 8 * u + rnd() * 16 * u, y(0.3 + rnd() * 0.3), (1 + rnd() * 2) * u, (2 + rnd() * 3) * u, "rgba(40,50,50,0.35)"); }
   } else {
     part(g, () => { g.moveTo(cx - P.shw * u, shY); g.quadraticCurveTo(cx, shY - 2 * u, cx + P.shw * u, shY); g.lineTo(cx + P.waist * u, hipY + 1 * u); g.lineTo(cx - P.waist * u, hipY + 1 * u); g.closePath(); }, "#9cc0de", { off });
@@ -90,7 +91,7 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm") {
   // collar + neck
   part(g, () => { g.rect(cx - 2.4 * u, chin - 1 * u, 4.8 * u, shY - chin + 2 * u); }, skin, { off: off * 0.5, shade: skinSh });
   if (!SIL && !kid && who === "amit") for (const s of [-1, 1]) part(g, () => { g.moveTo(cx, shY + 3.5 * u); g.lineTo(cx + s * 5 * u, shY - 1.5 * u); g.lineTo(cx + s * 1.5 * u, shY - 2 * u); g.closePath(); }, "#b4d2ea", { off: 1, lw: 1.4, rim: false });
-  if (!SIL && kid) for (const s of [-1, 1]) part(g, () => { g.moveTo(cx, shY + 2.5 * u); g.lineTo(cx + s * 4.5 * u, shY - 1 * u); g.lineTo(cx + s * 1 * u, shY - 1.5 * u); g.closePath(); }, sleeve, { off: 1, lw: 1.2, rim: false });
+  if (!SIL && kid && !o.back) for (const s of [-1, 1]) part(g, () => { g.moveTo(cx, shY + 2.5 * u); g.lineTo(cx + s * 4.5 * u, shY - 1 * u); g.lineTo(cx + s * 1 * u, shY - 1.5 * u); g.closePath(); }, sleeve, { off: 1, lw: 1.2, rim: false });
   // ---- front arm with the torch / diary
   let torchTip = null;
   for (const s of front) {
@@ -113,10 +114,15 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm") {
   }
   // ---- head: ears, plaits behind, the face shape, hair, features
   const hair = who === "principal" ? "#bdbac2" : ghost ? "#07060a" : "#16121a";
-  if (kid) for (const s of [-1, 1]) { // plaits
+  if (kid && !boy) for (const s of [-1, 1]) { // plaits
     const px = cx + s * hwid * 0.98;
     for (let k = 0; k < 5; k++) part(g, () => g.ellipse(px + s * 0.6 * k * u, hy + (2 + k * 3.6) * u, 2.3 * u, 2.6 * u, 0, 0, 7), hair, { off: 1, lw: 1.6, rim: !ghost });
     if (!SIL || true) part(g, () => { const by = hy + 20 * u; g.moveTo(px, by); g.lineTo(px - 3.5 * u, by - 2.4 * u); g.lineTo(px - 3.5 * u, by + 2.4 * u); g.closePath(); g.moveTo(px, by); g.lineTo(px + 3.5 * u, by - 2.4 * u); g.lineTo(px + 3.5 * u, by + 2.4 * u); g.closePath(); }, ghost ? "#6a3d45" : "#d42f3a", { off: 1, lw: 1.4, glow: SIL ? (ghost ? "#5a2a30" : "#b8202a") : undefined });
+  }
+  if (o.back) { // long black hair falling down her back, over the shoulders
+    part(g, () => { g.moveTo(cx - hwid * 1.05, hy); g.quadraticCurveTo(cx - hwid * 1.25, y(0.62), cx - hwid * 0.9, y(0.5)); g.lineTo(cx + hwid * 0.9, y(0.5)); g.quadraticCurveTo(cx + hwid * 1.25, y(0.62), cx + hwid * 1.05, hy); g.closePath(); }, hair, { off: 2, rimC: "#3a4a58" });
+    for (let k = -3; k <= 3; k++) line(g, [[cx + k * 0.25 * hwid, hy + 0.5 * hh], [cx + k * 0.3 * hwid, y(0.52)]], 0.4 * hwid / 10, "#1c2028");
+    if (!o.turn) { part(g, () => g.ellipse(cx, hy, hwid * 1.06, hh * 1.08, 0, 0, 7), hair, { off: 2, rimC: "#3a4a58" }); return null; }
   }
   for (const s of [-1, 1]) part(g, () => g.ellipse(cx + s * hwid * 1.0, hy + 0.08 * hh, 0.16 * hwid, 0.27 * hh, 0, 0, 7), skin, { off: 1, shade: skinSh, lw: 2 });
   const headPath = () => { g.moveTo(cx, headTop); g.bezierCurveTo(cx + hwid * 0.95, headTop, cx + hwid * 1.05, hy - 0.4 * hh, cx + hwid * 0.98, hy + 0.2 * hh);
@@ -129,7 +135,7 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm") {
       ell(g, cx - 0.3 * hwid, headTop + 0.25 * hh, 0.22 * hwid, 0.08 * hh, "rgba(255,255,255,0.28)", 0, -0.3);
       for (const k of [0, 1, 2]) qline(g, [cx - 0.4 * hwid, hy - (0.55 - 0.1 * k) * hh], [cx, hy - (0.6 - 0.1 * k) * hh], [cx + 0.4 * hwid, hy - (0.55 - 0.1 * k) * hh], 0.4 * hwid / 10, shadeC(skin, 0.75)); }
   } else {
-    const fr = ghost ? 0.15 : kid ? -0.15 : -0.3; // how low the hair comes on the forehead
+    const fr = ghost ? 0.15 : boy ? -0.3 : kid ? -0.15 : -0.3; // how low the hair comes on the forehead
     part(g, () => { g.moveTo(cx - hwid * 1.0, hy + 0.15 * hh); g.bezierCurveTo(cx - hwid * 1.25, headTop - 0.42 * hh, cx + hwid * 1.25, headTop - 0.46 * hh, cx + hwid * 1.04, hy + 0.1 * hh);
       g.quadraticCurveTo(cx + hwid * 0.9, hy + fr * hh - 0.25 * hh, cx + hwid * 0.6, hy + (fr - 0.2) * hh); g.quadraticCurveTo(cx + hwid * 0.1, hy + (fr - 0.05) * hh, cx - hwid * 0.25, hy + (fr - 0.35) * hh);
       g.quadraticCurveTo(cx - hwid * 0.7, hy + (fr - 0.1) * hh, cx - hwid * 0.92, hy + 0.15 * hh); g.closePath(); }, hair, { off: 2, lw: INKW, rimC: ghost ? "#3a4a58" : RIM });
@@ -142,7 +148,8 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm") {
     const x = cx + s * ex;
     if (ghost) { // black eyes, a cold point of light, dark rings
       if (!SIL) ell(g, x, eyeY + 0.03 * hh, ew * 1.35, eh * 1.7, "rgba(40,50,60,0.45)");
-      ell(g, x, eyeY, ew * 1.05, eh * (expr === "smile" ? 0.75 : 1.15), SIL ? "#cfe8ff" : "#050407");
+      if (expr === "laugh") { g.beginPath(); g.moveTo(x - ew * 1.1, eyeY + 0.2 * eh); g.quadraticCurveTo(x, eyeY - eh * 1.4, x + ew * 1.1, eyeY + 0.2 * eh); g.quadraticCurveTo(x, eyeY - eh * 0.3, x - ew * 1.1, eyeY + 0.2 * eh); g.fillStyle = "#050407"; g.fill(); }
+      else ell(g, x, eyeY, ew * 1.05, eh * (expr === "smile" ? 0.75 : 1.15), SIL ? "#cfe8ff" : "#050407");
       ell(g, x + 0.2 * ew, eyeY - 0.1 * eh, 0.18 * ew, 0.18 * ew, "#bfe4ff");
     } else if (SIL) { ell(g, x, eyeY, ew * 0.55, eh * 0.6, "#f2e8c8"); }
     else {
@@ -154,7 +161,7 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm") {
     }
     // brows
     if (!SIL) { const by = eyeY - (kid ? 0.32 : 0.28) * hh + browLift * hh, inner = expr === "sad" || expr === "fear" ? -0.06 * hh : expr === "stern" ? 0.07 * hh : 0;
-      line(g, [[x - s * 0.95 * ew, by + inner * (s < 0 ? 0 : 0) + (s > 0 ? inner : 0)], [x + s * 1.1 * ew, by + (s > 0 ? 0 : inner)]].map((p, i) => [p[0], i === 0 ? by + inner : by]), (who === "principal" ? 1.6 : 2.2) * u, who === "principal" ? "#d8d4dc" : ghost ? "#2a2a30" : "#16121a"); }
+      line(g, [[x - s * 0.55 * ew, by + inner], [x + s * 0.8 * ew, by]], (who === "principal" ? 0.3 : 0.36) * fu, who === "principal" ? "#d8d4dc" : ghost ? "#2a2a30" : "#16121a"); }
   }
   if (!SIL) {
     // nose
@@ -162,6 +169,10 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm") {
     // mouth
     const my = hy + (kid ? 0.66 : 0.68) * hh, mw = (kid ? 0.22 : 0.26) * hwid;
     if (expr === "fear") { part(g, () => g.ellipse(cx, my + 0.02 * hh, mw * 0.55, 0.1 * hh, 0, 0, 7), "#3a1418", { off: 0.5, lw: 1.4, rim: false }); }
+    else if (expr === "laugh") { // the creepy laugh: a wide dark crescent mouth, small grey teeth
+      const mw2 = mw * 2.3; g.beginPath(); g.moveTo(cx - mw2, my - 0.1 * hh); g.quadraticCurveTo(cx, my + 0.55 * hh, cx + mw2, my - 0.1 * hh); g.quadraticCurveTo(cx, my + 0.05 * hh, cx - mw2, my - 0.1 * hh); g.fillStyle = "#120608"; g.fill(); g.lineWidth = 0.5 * fu; g.strokeStyle = "#140f18"; g.stroke();
+      for (let k = 0; k < 9; k++) { const t = (k + 0.5) / 9, tx = cx - mw2 * 0.85 + t * mw2 * 1.7, ty = my - 0.06 * hh + 0.12 * hh * Math.sin(Math.PI * t); g.beginPath(); g.moveTo(tx - 0.07 * mw2, ty); g.lineTo(tx + 0.07 * mw2, ty); g.lineTo(tx, ty + 0.1 * hh); g.closePath(); g.fillStyle = "#c9c4b8"; g.fill(); }
+      for (const sd of [-1, 1]) qline(g, [cx + sd * mw2 * 1.05, my - 0.25 * hh], [cx + sd * mw2 * 1.15, my - 0.05 * hh], [cx + sd * mw2 * 0.95, my + 0.08 * hh], 0.3 * fu, "#5a6a6e"); }
     else if (expr === "smile") qline(g, [cx - mw, my - 0.02 * hh], [cx, my + (ghost ? 0.05 : 0.1) * hh], [cx + mw, my - 0.02 * hh], 0.63 * fu, ghost ? "#2a2028" : "#5a1e28");
     else if (expr === "sad" || expr === "stern") qline(g, [cx - mw, my + 0.04 * hh], [cx, my - 0.04 * hh], [cx + mw, my + 0.04 * hh], 0.63 * fu, "#5a1e28");
     else qline(g, [cx - mw, my], [cx, my + 0.02 * hh], [cx + mw, my], 0.59 * fu, ghost ? "#2a2028" : "#6a2a30");
@@ -175,6 +186,7 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm") {
   }
   // ghost: hair strands hanging over the face
   if (ghost) for (const [dx, len, w] of [[-0.85, 1.5, 1.6], [-0.68, 1.75, 1.8], [-0.52, 1.95, 2.0], [-0.36, 1.6, 1.6], [-0.2, 1.3, 1.4], [0.05, 0.85, 1.1], [0.32, 1.4, 1.5], [0.5, 1.7, 1.8], [0.68, 1.55, 1.6], [0.84, 1.35, 1.4]]) {
+    if (o.clear && Math.abs(dx) < 0.6) continue;
     g.beginPath(); g.moveTo(cx + dx * hwid * 0.9, headTop + 0.15 * hh); g.quadraticCurveTo(cx + (dx + 0.08) * hwid, hy + len * 0.3 * hh, cx + (dx - 0.04) * hwid, headTop + len * hh * 1.1);
     g.lineWidth = w * hwid / 16; g.strokeStyle = SIL ? SILC : "#07060a"; g.lineCap = "round"; g.stroke(); }
   return torchTip;
