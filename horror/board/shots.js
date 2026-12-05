@@ -1,0 +1,87 @@
+// Shot list for "Nani Ki Chhat". crop = [cx, cy, zoom] on the 1920x1080 location painting (zoom 1 = full frame).
+(function (G) {
+  const N = 'Narrator', R = 'Riya', M = 'Monu', NA = 'Nani', C = 'Champa', YK = 'Young Kamla', YC = 'Young Champa';
+  const S = (id, t0, t1, loc, from, to, angle, move, dlg, sfx, note) => ({ id, t0, t1, loc, from, to, angle, move, dlg: dlg || [], sfx: sfx || '', note: note || '' });
+  const scenes = [
+    { n: 1, title: 'Cold open', t0: 0, t1: 20, shots: [
+      S('1.1', 0, 6, 'L01_ROOF_NIGHT', [700, 540, 1.1], [1250, 540, 1.1], 'Wide, eye-level, locked-off', 'Fade up from black, then slow PAN RIGHT from stair-room door to the water tank', [], 'Crickets, low wind', 'Stars twinkle; sarees sway on the line'),
+      S('1.2', 6, 12, 'L01_ROOF_NIGHT', [1250, 520, 1.15], [1570, 330, 2.4], 'Medium to close, back of girl', 'Slow PUSH-IN (zoom 1.15 to 2.4) onto Champa sitting on the tank', [[N, 'नानी के घर का बस एक नियम था... अँधेरा होने के बाद छत पर मत जाना।']], 'Humming lullaby fades in, comb scrape', 'Hair sways, comb moves in slow strokes'),
+      S('1.3', 12, 16, 'L01_ROOF_NIGHT', [1570, 330, 2.4], [1570, 300, 3.2], 'Close-up, back of head and comb', 'Creeping PUSH-IN, shallow depth of field', [[N, 'उस अमावस की रात, हमने वो नियम तोड़ दिया।']], 'Comb scrape louder, lullaby swells', ''),
+      S('1.4', 16, 20, 'L01_ROOF_NIGHT', [1570, 330, 2.4], [960, 540, 1.0], 'Wide', 'Fast PULL-BACK to full frame; title card fades in and holds, then dips to black', [], 'Low sting, then silence-free drone', 'Title card: नानी की छत'),
+    ] },
+    { n: 2, title: 'Arrival', t0: 20, t1: 55, shots: [
+      S('2.1', 20, 23, 'L02_HOUSE_EVENING', [560, 540, 1.1], [960, 540, 1.1], 'Wide, establishing', 'Gentle PAN RIGHT from tulsi to the front door; birds fly across', [], 'Evening birds, distant cow bells', ''),
+      S('2.2', 23, 26, 'L02_HOUSE_EVENING', [895, 560, 1.7], [940, 560, 1.9], 'Medium, Nani at the door', 'Slow PUSH-IN; Riya and Monu run in from frame right', [[M, 'नानी! हम आ गए!']], 'Running footsteps', ''),
+      S('2.3', 26, 30, 'L02_HOUSE_EVENING', [1100, 600, 1.5], [1100, 600, 1.6], 'Two-shot', 'Hold, tiny drift', [[NA, 'आओ मेरे बच्चों! चलो, हाथ-मुँह धो लो, खाना तैयार है।']], '', 'Nani opens arms'),
+      S('2.4', 30, 33, 'L02_HOUSE_EVENING', [1330, 520, 2.4], [1330, 500, 2.7], 'Close-up Riya', 'Slow PUSH-IN', [[R, 'नानी, खाने के बाद हम छत पर तारे देखेंगे!']], 'Steel plate CLANG at 0:33', 'Cut with the clang'),
+      S('2.5', 33, 36, 'L02_HOUSE_EVENING', [895, 440, 2.8], [895, 440, 3.3], 'Close-up Nani', 'Quick PUSH-IN with a tiny shake on the clang', [[NA, 'नहीं! ...रात को छत पर कोई नहीं जाएगा।']], 'Plate rolls and stops', 'Smile drops'),
+      S('2.6', 36, 39, 'L02_HOUSE_EVENING', [1480, 560, 2.0], [1430, 560, 1.7], 'Medium Monu', 'Slight PULL-BACK, Monu grins', [[M, 'क्यों नानी? वहाँ भूत है क्या? (हँसता है)']], 'Kid laugh, cut on laugh', ''),
+      S('2.7', 39, 42, 'L02_HOUSE_EVENING', [895, 440, 3.3], [895, 450, 3.6], 'Close-up Nani', 'Slow PUSH-IN', [[NA, 'आज अमावस है। बस... ऊपर वाला दरवाज़ा बंद रहेगा।']], 'Wind drops, quiet', ''),
+      S('2.8', 42, 48, 'L04_STAIRS_DOOR', [1087, 500, 3.5], [960, 540, 1.0], 'Insert on latch then wide', 'PULL-BACK from the padlock snapping shut to the whole stairwell; diya placed on the ledge and lit', [[N, 'नानी ने दरवाज़े पर ताला लगाया... और उसके सामने एक दीया जला दिया।']], 'Padlock click, match strike', ''),
+      S('2.9', 48, 55, 'L04_STAIRS_DOOR', [800, 700, 1.8], [790, 680, 2.6], 'Medium on Riya and Monu at the stair foot', 'Slow PUSH-IN on Riya as she whispers; end on her suspicious look (scene ends on a question)', [[R, 'दरवाज़े के आगे दीया? नानी कुछ तो छुपा रही हैं, मोनू।']], 'Low drone starts', ''),
+    ] },
+    { n: 3, title: 'The knock', t0: 55, t1: 100, shots: [
+      S('3.1', 55, 60, 'L03_BEDROOM_MIDNIGHT', [960, 70, 3.0], [960, 540, 1.0], 'Top-down (overhead)', 'PULL-UP from the wall clock to the whole room; clock hits 12 at 0:58', [], 'Clock ticks, 12 chimes, humming begins', 'Hands show 12:00'),
+      S('3.2', 60, 65, 'L03_BEDROOM_MIDNIGHT', [400, 540, 1.2], [900, 540, 1.2], 'Top-down two beds', 'Slow PAN RIGHT across both beds', [], 'Footsteps on the roof above', 'Kids awake, eyes open'),
+      S('3.3', 65, 68, 'L03_BEDROOM_MIDNIGHT', [380, 820, 2.2], [380, 820, 2.4], 'Top-down close, Monu', 'Slow PUSH-IN', [[M, 'दीदी... सुना? ऊपर कोई चल रहा है।']], '', ''),
+      S('3.4', 68, 71, 'L03_BEDROOM_MIDNIGHT', [380, 360, 2.2], [380, 360, 2.4], 'Top-down close, Riya', 'Slow PUSH-IN', [[R, 'बंदर होगा। सो जा।']], 'Humming is heard again', ''),
+      S('3.5', 71, 80, 'L03_BEDROOM_MIDNIGHT', [380, 600, 1.3], [380, 640, 1.5], 'Top-down two-shot', 'Slow DRIFT DOWN between the beds, overlapping lines', [[M, 'बंदर गाना गाते हैं क्या?'], [R, 'चल, देखते हैं।'], [M, 'पागल है क्या! नानी ने मना किया था!'], [R, 'नानी सो रही हैं। बस दो मिनट।']], 'Blanket rustle', 'Lines overlap, no gaps'),
+      S('3.6', 80, 86, 'L04_STAIRS_DOOR', [960, 640, 1.0], [960, 520, 1.7], 'Low angle, behind the kids', 'Slow PUSH-IN toward the door; diya flickers', [], 'Creaking steps, drone rises', ''),
+      S('3.7', 86, 90, 'L04_STAIRS_DOOR', [1087, 500, 3.5], [1087, 500, 3.8], 'Insert, padlock', 'Hold close on the open padlock; diya dies at 1:28 with a thread of smoke', [[R, 'ताला... खुला है।'], [M, 'पर दीदी, ताला तो नानी ने खुद लगाया था...']], 'Flame puff-out', ''),
+      S('3.8', 90, 94.5, 'L04_STAIRS_DOOR', [960, 480, 1.5], [960, 480, 1.6], 'Medium on door', 'Hold, frame jolts on each knock', [], 'Knock at 1:31, 1:32.5, 1:34: ठक... ठक... ठक', ''),
+      S('3.9', 94.5, 95, 'BLACK', [960, 540, 1], [960, 540, 1], 'Frozen frame', '0.5 s TOTAL SILENCE, hold on the dark door', [], 'Total silence', 'Required beat'),
+      S('3.10', 95, 98, 'L04_STAIRS_DOOR', [960, 480, 1.6], [1000, 470, 4.2], 'Door edge, crash zoom', 'JUMP SCARE 1: CRASH ZOOM; door bursts open, a grey hand grips the edge; white flash for 2 frames, strong shake', [[M, '(चीख़)']], 'Bang, screech, wind gust', 'Needs the grey-hand door-edge close-up asset'),
+      S('3.11', 98, 100, 'BLACK', [960, 540, 1], [960, 540, 1], 'Smash cut', 'SMASH CUT to black', [], 'Sting rings out', ''),
+    ] },
+    { n: 4, title: 'The girl on the tank', t0: 100, t1: 160, shots: [
+      S('4.1', 100, 106, 'L01_ROOF_NIGHT', [600, 540, 1.1], [1000, 540, 1.1], 'Wide, empty roof', 'Slow PAN RIGHT; sarees flap; the kids enter from frame left', [[M, 'क-कोई नहीं है। चलो वापस चलें।']], 'Wind, flapping cloth', ''),
+      S('4.2', 106, 110, 'L01_ROOF_NIGHT', [500, 600, 1.8], [1000, 500, 1.5], 'Low-angle medium on the kids', 'PAN RIGHT following Riya\'s pointing hand', [[R, 'रुक। वो देख... टंकी के पास।']], 'Humming returns, very low', ''),
+      S('4.3', 110, 116, 'L01_ROOF_NIGHT', [1200, 520, 1.2], [1570, 400, 1.9], 'Wide to medium reveal', 'Slow PUSH-IN to the girl on the tank, back to us', [[R, 'कौन हो तुम? इतनी रात को यहाँ क्या कर रही हो?']], 'Comb scrape', ''),
+      S('4.4', 116, 124, 'L01_ROOF_NIGHT', [1570, 360, 2.6], [1570, 340, 2.9], 'Close on the back of her head', 'Slow DRIFT, hair flutters, she does not turn', [[C, 'मैं दरवाज़ा खुलने का इंतज़ार कर रही थी... बहुत साल से।']], 'Whispery voice, echo', ''),
+      S('4.5', 124, 130, 'L01_ROOF_NIGHT', [1570, 300, 2.4], [1570, 500, 2.4], 'Low angle', 'TILT DOWN from her hair to her feet hanging above the tank top', [[M, 'दीदी... इसके पैर... इसके पैर ज़मीन पर नहीं हैं!']], 'Monu\'s voice shakes', ''),
+      S('4.6', 130, 140, 'L01_ROOF_NIGHT', [1570, 400, 1.8], [960, 540, 1.0], 'Wide with kids in the foreground', 'Slow PULL-BACK to wide', [[C, 'कमला कहाँ है? उसे बुलाओ। उसने कहा था, वो दरवाज़ा खोलेगी।']], 'Drone', ''),
+      S('4.7', 140, 150, 'L01_ROOF_NIGHT', [900, 560, 1.8], [900, 560, 2.7], 'Close-up Riya', 'Slow PUSH-IN', [[R, 'कमला? वो तो... हमारी नानी का नाम है।']], '', ''),
+      S('4.8', 150, 154.5, 'L01_ROOF_NIGHT', [1570, 340, 2.2], [1570, 340, 2.3], 'Back of the girl', 'Dead hold; comb stops, humming stops', [], 'Comb and humming stop, then silence from 2:34.5', ''),
+      S('4.9', 154.5, 155, 'BLACK', [960, 540, 1], [960, 540, 1], 'Frozen frame', '0.5 s TOTAL SILENCE', [], 'Total silence', 'Required beat'),
+      S('4.10', 155, 158, 'L01_ROOF_NIGHT', [1570, 330, 2.4], [1570, 360, 6.5], 'Face, crash zoom', 'JUMP SCARE 2: her head snaps all the way round in 6 frames; CRASH ZOOM to grey face and black eyes; shake and flash', [[C, 'कमलाआआ!']], 'Loud sting, scream', 'Needs the ghost-Champa scream close-up'),
+      S('4.11', 158, 160, 'L01_ROOF_NIGHT', [1000, 700, 1.4], [200, 800, 1.4], 'Whip pan', 'WHIP-PAN LEFT with motion blur to the roof door as the kids bolt', [], 'Sneakers, screams fade', ''),
+    ] },
+    { n: 5, title: 'Nani on the stairs', t0: 160, t1: 195, shots: [
+      S('5.1', 160, 166, 'L04_STAIRS_DOOR', [960, 400, 1.2], [960, 700, 1.2], 'High wide of the stairwell', 'TILT DOWN / handheld shake as the kids tumble down and crash into Nani with her lantern', [[NA, 'मैंने मना किया था ना!']], 'Tumble, lantern clink', ''),
+      S('5.2', 166, 172, 'L04_STAIRS_DOOR', [780, 700, 2.2], [780, 690, 2.5], 'Close-up Riya', 'Slow PUSH-IN', [[R, 'नानी, ऊपर एक लड़की है... वो आपका नाम ले रही थी!']], 'Heavy breathing', ''),
+      S('5.3', 172, 178, 'L04_STAIRS_DOOR', [900, 700, 3.4], [880, 600, 2.4], 'Insert, lantern in hand, then face', 'PUSH-IN on the shaking lantern, then PAN UP to Nani\'s face', [[NA, 'चंपा...']], 'Lantern chain rattles', ''),
+      S('5.4', 178, 186, 'L04_STAIRS_DOOR', [1010, 760, 2.4], [1010, 760, 2.6], 'Close-up Monu', 'Slow PUSH-IN', [[M, 'चंपा कौन, नानी?']], '', ''),
+      S('5.5', 186, 195, 'L04_STAIRS_DOOR', [880, 560, 2.4], [880, 540, 4.0], 'Extreme close on Nani\'s eyes', 'Slow PUSH-IN; lightning flash dissolves into scene 6', [[NA, 'मेरी छोटी बहन।']], 'Low thunder rumble', ''),
+    ] },
+    { n: 6, title: 'Flashback, 40 years ago', t0: 195, t1: 225, shots: [
+      S('6.1', 195, 200, 'L05_ROOF_STORM_FLASHBACK', [500, 540, 1.1], [1300, 540, 1.1], 'Wide, sepia', 'PAN RIGHT following wind-blown sarees; lightning flash', [[NA, '(voice-over) चालीस साल पहले, अमावस की रात आँधी आई थी। हम दोनों छत पर कपड़े उतार रहे थे।']], 'Storm, rain, thunder', 'Sepia grade on'),
+      S('6.2', 200, 206, 'L05_ROOF_STORM_FLASHBACK', [960, 700, 1.5], [960, 700, 1.7], 'Two-shot of the sisters', 'Hold, wind-shake', [[YC, 'दीदी, तुम नीचे चलो, मैं चादर लेकर आती हूँ!'], [YK, 'जल्दी आना चंपा!']], 'Rain, flapping cloth', ''),
+      S('6.3', 206, 210, 'L05_ROOF_STORM_FLASHBACK', [800, 700, 1.4], [350, 600, 1.8], 'Tracking', 'PAN LEFT following Kamla to the door; it slams', [[NA, '(voice-over) हवा से दरवाज़ा बंद हुआ... और मैंने डर के मारे कुंडी लगा दी। सोचा, चंपा पीछे आ जाएगी।']], 'Door slam, latch clack', ''),
+      S('6.4', 210, 215, 'L05_ROOF_STORM_FLASHBACK', [230, 580, 2.6], [230, 580, 2.9], 'Close on the door, roof side', 'Handheld shake as small fists bang on the door', [[YC, 'दीदी! दरवाज़ा खोलो! दीदी!']], 'Banging, rain', ''),
+      S('6.5', 215, 219.5, 'L04_STAIRS_DOOR', [960, 500, 1.8], [1020, 470, 3.0], 'Close on Kamla\'s side of the door', 'Slow PUSH-IN to the gap; Kamla leans in, eye to the crack', [], 'Banging stops', ''),
+      S('6.6', 219.5, 220, 'BLACK', [960, 540, 1], [960, 540, 1], 'Frozen frame', '0.5 s TOTAL SILENCE', [], 'Total silence', 'Required beat'),
+      S('6.7', 220, 222, 'L05_ROOF_STORM_FLASHBACK', [230, 580, 3.0], [225, 560, 7.0], 'Macro, the eye in the gap', 'JUMP SCARE 3: CRASH ZOOM on Champa\'s eye in the door gap, an inch from Kamla\'s; white flash', [[YC, '(चीख़)']], 'Scream plus thunder crack', 'Needs the eye-in-gap close-up asset'),
+      S('6.8', 222, 225, 'L05_ROOF_STORM_FLASHBACK', [960, 540, 1.6], [960, 540, 1.0], 'Wide, empty dawn roof', 'Slow PULL-BACK; sepia fades toward colour', [[NA, '(voice-over) सुबह दरवाज़ा खोला... तो छत खाली थी। चंपा फिर कभी नहीं मिली।']], 'Wind only', ''),
+    ] },
+    { n: 7, title: 'Opening the door', t0: 225, t1: 275, shots: [
+      S('7.1', 225, 232, 'L04_STAIRS_DOOR', [850, 650, 1.5], [880, 600, 2.0], 'Medium two-shot', 'Slow PUSH-IN to Nani', [[R, 'इसीलिए आप हर अमावस दरवाज़े पर दीया जलाती हैं...'], [NA, 'माफ़ी का दीया। पर आज... वो बुझ गया।']], 'Low drone', ''),
+      S('7.2', 232, 236, 'L04_STAIRS_DOOR', [900, 700, 1.3], [960, 400, 1.7], 'Whip', 'WHIP-TILT UP to the door on each knock', [], 'Three knocks ठक... ठक... ठक', ''),
+      S('7.3', 236, 242, 'L04_STAIRS_DOOR', [960, 480, 2.4], [960, 480, 2.8], 'Close on the door', 'Slow PUSH-IN, faint warm glow under the door', [[C, '(दरवाज़े के पीछे से, धीमे) दीदी... दरवाज़ा खोलो...']], 'Whisper, echo', ''),
+      S('7.4', 242, 250, 'L04_STAIRS_DOOR', [880, 700, 2.4], [850, 680, 2.0], 'Close on hands, then faces', 'Hold on Nani passing the lantern to Riya', [[NA, 'बहुत साल हो गए। आज मैं दरवाज़ा खोलूँगी।'], [R, 'नानी, नहीं!']], 'Soft piano starts', ''),
+      S('7.5', 250, 258, 'L04_STAIRS_DOOR', [960, 900, 1.2], [960, 450, 1.4], 'Low angle behind Nani', 'CRANE UP / tilt up as she climbs the stairs toward the door', [], 'Slow footsteps, piano', ''),
+      S('7.6', 258, 262, 'L07_DOOR_LIGHT', [960, 480, 2.0], [960, 480, 1.0], 'Door in centre', 'Hard PUSH then PULL-BACK as warm light floods the screen, white bloom', [], 'Hinge creak, warm swell', ''),
+      S('7.7', 262, 268, 'L07_DOOR_LIGHT', [960, 600, 1.6], [960, 600, 1.8], 'Medium two-shot', 'Slow PUSH-IN on Champa smiling in the light, Nani in the foreground', [[C, 'आ गई दीदी? चलो... अब साथ चलते हैं।'], [NA, 'हाँ चंपा। अब तुझे अकेला नहीं छोड़ूँगी।']], 'Piano', ''),
+      S('7.8', 268, 275, 'L07_DOOR_LIGHT', [960, 600, 1.8], [960, 540, 1.0], 'Wide', 'Slow PULL-BACK as the sisters walk hand in hand into the light; door closes softly', [[N, 'उस रात के बाद, छत से गाने की आवाज़ कभी नहीं आई।']], 'Piano resolves, door click', 'Piano ends here'),
+    ] },
+    { n: 8, title: 'Morning and the final scare', t0: 275, t1: 300, shots: [
+      S('8.1', 275, 280, 'L08_MORNING_ROOM', [960, 540, 1.0], [400, 400, 1.7], 'Top-down, morning', 'Slow PUSH-IN toward Nani asleep, sun shafts across the floor', [[N, 'सुबह नानी अपने बिस्तर पर मिलीं... हमेशा के लिए सोई हुई।']], 'Birds, soft room tone', ''),
+      S('8.2', 280, 284, 'L08_MORNING_ROOM', [300, 410, 2.6], [300, 410, 3.0], 'Close on Nani\'s peaceful smile', 'Slow PUSH-IN', [], 'Room tone', ''),
+      S('8.3', 284, 288, 'L08_MORNING_ROOM', [300, 410, 2.2], [650, 860, 2.2], 'Top-down', 'PAN across the floor to Monu, who is awake and pointing at the window', [[M, 'दीदी... छत पर कौन है?']], 'Humming starts, faint', ''),
+      S('8.4', 288, 289.5, 'L08_MORNING_ROOM', [1480, 60, 2.8], [1480, 60, 4.0], 'Reverse: through the window', 'Slow PUSH-IN on two girls combing each other\'s hair on the tank; one slowly turns', [], 'Humming, comb scrape', 'Needs a dedicated window-view close-up painting'),
+      S('8.5', 289.5, 290, 'BLACK', [960, 540, 1], [960, 540, 1], 'Frozen frame', '0.5 s TOTAL SILENCE at 4:49.5', [], 'Total silence', 'Required beat'),
+      S('8.6', 290, 293, 'L08_MORNING_ROOM', [1480, 60, 4.0], [1480, 60, 12], 'Face, crash zoom', 'JUMP SCARE 4: young Kamla\'s grey face fills the frame; flash; cut to black at 4:53', [[YK, 'रात को छत पर मत आना!']], 'Final sting, hiss (Anu voice)', 'Needs the Kamla-ghost close-up'),
+      S('8.7', 293, 300, 'BLACK', [960, 540, 1], [960, 540, 1], 'End card', 'Black end card with text, slow fade', [[N, 'क्या आप अमावस की रात छत पर जाते? कमेंट में ज़रूर बताइए... और अमावस की रात को सब्सक्राइब करना मत भूलना।']], 'Drone out', ''),
+    ] },
+  ];
+  G.SCENES = scenes;
+})(typeof window !== 'undefined' ? window : globalThis);
