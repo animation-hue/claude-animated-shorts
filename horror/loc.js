@@ -190,13 +190,15 @@
     return finish(s, { vig: .7 }); };
 
   // ---------- L07 LIGHT BEYOND THE DOOR ----------
-  L.L07_DOOR_LIGHT = () => { seed = 55; const s = mk(), c = s.getContext('2d'); stairs(c, { dead: true, open: true });
+  L.L07_DOOR_LIGHT = (o = {}) => { seed = 55; const s = mk(), c = s.getContext('2d'); stairs(c, { dead: true, open: true });
     // open door: blinding warm light
     c.fillStyle = lg(c, 0, 270, 0, 700, [[0, '#fff6d8'], [1, '#ffd48a']]); poly(c, [[790, 280], [1130, 280], [1130, 690], [790, 690]], null); c.fillRect(796, 286, 328, 404);
     c.save(); c.globalCompositeOperation = 'lighter'; for (let k = 0; k < 9; k++) { c.fillStyle = `rgba(255,214,140,${.04})`; poly(c, [[960 - 18 + (k - 4) * 8, 330], [960 + 18 + (k - 4) * 8, 330], [960 + (k - 4) * 140 + 80, 1080], [960 + (k - 4) * 140 - 80, 1080]], c.fillStyle); } c.restore();
     glow(c, 960, 480, 900, 'rgba(255,220,150,.7)'); glow(c, 960, 700, 600, 'rgba(255,200,120,.4)');
+    if (o.people !== false) {
     person(c, 'champa', { expr: 'happy', armR: [0.5, 0.3], armL: [0.3, 0.3] }, 960, 690, 0.56, '#ffe6b0', .45);
     person(c, 'nani', { expr: 'happy', back: true, armR: [0.6, 0.2] }, 760, 1040, 0.7, '#1a1420', .18);
+    }
     return finish(s, { vig: .5, vcol: '30,16,6' }); };
 
   // ---------- L08 MORNING ROOM (top-down camera) ----------
