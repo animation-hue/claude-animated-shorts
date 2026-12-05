@@ -50,12 +50,14 @@ def click(s,g=1):
 pl=np.zeros(n); put(pl,click(1,.9),31.05); put(pl,click(1,.6),31.16)
 # match strike 33.1 + flare + flame crackle
 mt=np.zeros(n); L=int(.28*sr); tt=np.arange(L)/sr
-put(mt,hp(rng.standard_normal(L),2500)*np.sin(np.pi*tt/.28)**1.5*.28,33.1)
-L=int(.7*sr); tt=np.arange(L)/sr; put(mt,lp(rng.standard_normal(L),2500)*np.exp(-tt/.2)*.35*np.minimum(tt/.01,1),33.42)
+put(mt,hp(rng.standard_normal(L),2500)*np.sin(np.pi*tt/.28)**1.5*.28,32.3)
+L=int(.7*sr); tt=np.arange(L)/sr; put(mt,lp(rng.standard_normal(L),2500)*np.exp(-tt/.2)*.35*np.minimum(tt/.01,1),32.85)
 cr2=np.zeros(n)
-for s in rng.uniform(33.6,39.2,70):
+for s in rng.uniform(32.9,39.2,70):
     L=int(.01*sr); cr2[int(s*sr):int(s*sr)+L]+=rng.standard_normal(L)[:max(0,min(L,n-int(s*sr)))]*rng.uniform(.01,.05)
 cr2=lp(cr2,5000)
+for i,s_ in enumerate(np.arange(31.5,32.4,.3)):
+    L=int(.09*sr); tt=np.arange(L)/sr; put(fs,lp(rng.standard_normal(L),450)*np.exp(-tt/.03)*.3,s_)
 # drone from 34.4
 dr=np.zeros(n); tt=np.maximum(t-34.0,0); e=sm(34.0,37.0,t)*.28
 dr=(np.sin(2*np.pi*55*t)+.6*np.sin(2*np.pi*58.2*t)+.3*np.sin(2*np.pi*82.5*t*(1+.003*np.sin(.7*t))))*e
