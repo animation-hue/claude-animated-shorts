@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf8><body style="margin:0"><canvas id=c></canvas>
+<script src="../chars2.js"></script><script src="animals.js"></script><script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+function card(fn){const cv=document.createElement('canvas');cv.width=600;cv.height=1000;fn(cv.getContext('2d'));return cv;}
+const q=new URLSearchParams(location.search).get('m')||'lineup';
+function bg(w,h,c1='#f6d9a0',c2='#d08a48'){c.width=w;c.height=h;const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,w,h);}
+function label(t,px,py,sz=34,col='#3a1e0c'){x.fillStyle=col;x.font=`bold ${sz}px sans-serif`;x.textAlign='center';x.fillText(t,px,py);}
+const H=(n,p)=>card(g=>CHARS.draw(g,n,p,0)), A=(k,p)=>card(g=>ANIMALS.ape(g,k,p));
+if(q==='lineup'){
+ bg(3300,1300);
+ label('REFERENCE PROJECT  -  CHARACTER LINE-UP (relative heights, front view)',1650,64,46);
+ const items=[['Chimp',A('chimp',{}),.78],['Gorilla',A('gorilla',{}),.9],['Orangutan',A('orang',{}),.84],['"You" (hoodie man)',H('youman',{expr:'neutral'}),.95],['Caveman',H('caveman',{expr:'worry',armR:[1.3,.5]}),1],['Scientist',H('scientist',{expr:'worry',armR:[2.6,.8],armL:[.3,.5]}),1]];
+ items.forEach(([t,cv,s],i)=>{const cx=300+i*540;x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(cx,1190,170,28,0,0,6.3);x.fill();x.drawImage(cv,cx-300*s,1190-975*s+12,600*s,1000*s);label(t,cx,1262,34);});
+}else if(q==='expr'){
+ const rows=[['youman','"You" - hoodie man',H],['caveman','Caveman',H],['scientist','Scientist',H]],cols=['neutral','worry','surprise','scared','talk','happy'];
+ bg(cols.length*400+160,rows.length*700+90);label('HUMANS  -  EXPRESSIONS',(cols.length*400+160)/2,56,42);
+ rows.forEach(([n,t,f],r)=>cols.forEach((e,k)=>{const cx=160+k*400+200,cy=r*700+110;x.drawImage(f(n,{expr:e==='talk'?'neutral':e,talk:e==='talk'?.8:0}),cx-200,cy,400,667);if(r===0)label(e,cx,cy-8,26);if(k===0)label(t,80,cy+330,24);}));
+}else if(q==='apes'){
+ const rows=[['chimp','Chimp'],['gorilla','Gorilla'],['orang','Orangutan']],cols=[['neutral',{}],['worry',{expr:'worry'}],['talk',{talk:.8}],['look left',{look:-1}],['look right',{look:1}],['blink',{blink:1}]];
+ bg(cols.length*400+160,rows.length*700+90);label('APES  -  EXPRESSIONS / TURNS',(cols.length*400+160)/2,56,42);
+ rows.forEach(([n,t],r)=>cols.forEach(([e,p],k)=>{const cx=160+k*400+200,cy=r*700+110;x.drawImage(A(n,p),cx-200,cy,400,667);if(r===0)label(e,cx,cy-8,26);if(k===0)label(t,80,cy+330,24);}));
+}else if(q==='lion'){
+ bg(2400,1500,'#f9e2a4','#d8a24a');label('LION  -  WALK CYCLE (side view) + EXPRESSIONS',1200,64,44);
+ for(let i=0;i<6;i++){const cv=document.createElement('canvas');cv.width=1000;cv.height=700;ANIMALS.lion(cv.getContext('2d'),{walk:i*Math.PI/3});x.drawImage(cv,(i%3)*800-30,110+Math.floor(i/3)*560,800,560);label('walk '+(i+1),(i%3)*800+370,150+Math.floor(i/3)*560+520,26);}
+ const cv=document.createElement('canvas');cv.width=1000;cv.height=700;ANIMALS.lion(cv.getContext('2d'),{stride:0,talk:.8,blink:0});
+}
+</script>

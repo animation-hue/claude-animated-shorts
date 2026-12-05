@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf8><body style="margin:0"><canvas id=c width=1920 height=1200></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');const INK='#1a1330';
+let g=x.createLinearGradient(0,0,0,1200);g.addColorStop(0,'#f6d9a0');g.addColorStop(1,'#d9985a');x.fillStyle=g;x.fillRect(0,0,1920,1200);
+function T(t,px,py,s=30,col='#3a2210',al='center'){x.fillStyle=col;x.font='bold '+s+'px sans-serif';x.textAlign=al;x.fillText(t,px,py);}
+function box(px,py,w,h,t){x.fillStyle='rgba(255,255,255,.22)';x.strokeStyle='rgba(60,30,10,.4)';x.lineWidth=2;x.beginPath();x.roundRect(px,py,w,h,18);x.fill();x.stroke();T(t,px+w/2,py+h-14,24);}
+const poly=(pts,f,s,lw=5)=>{x.beginPath();x.moveTo(...pts[0]);pts.slice(1).forEach(p=>x.lineTo(...p));x.closePath();if(f){x.fillStyle=f;x.fill();}if(s){x.strokeStyle=s;x.lineWidth=lw;x.lineJoin='round';x.stroke();}};
+T('PROPS / OBJECTS / SUBTITLE ART  -  reference project',960,56,44);
+// 1 clipboard
+box(40,90,360,380,'Clipboard');x.save();x.translate(220,270);x.rotate(-.08);poly([[-90,-130],[90,-130],[90,130],[-90,130]],'#a8682c',INK);poly([[-74,-110],[74,-110],[74,114],[-74,114]],'#f6f2e4',INK,3);poly([[-30,-146],[30,-146],[30,-120],[-30,-120]],'#7a7a88',INK,4);x.strokeStyle='#4a5a8a';x.lineWidth=4;for(let i=0;i<6;i++){x.beginPath();x.moveTo(-56,-80+i*30);x.lineTo(56-(i%2)*30,-80+i*30);x.stroke();}x.restore();
+// 2 question marks
+box(420,90,360,380,'Question marks (black / red)');x.font='bold 190px sans-serif';x.textAlign='center';x.lineWidth=10;x.strokeStyle=INK;x.strokeText('?',520,330);x.fillStyle='#f4f0e0';x.fillText('?',520,330);x.strokeText('?',680,330);x.fillStyle='#e8483a';x.fillText('?',680,330);
+// 3 flasks + burner
+box(800,90,360,380,'Flasks + burner');function fl(px,py,col,r){x.beginPath();x.arc(px,py,r,0,6.3);x.fillStyle='rgba(230,245,255,.6)';x.fill();x.strokeStyle=INK;x.lineWidth=5;x.stroke();x.fillStyle=col;x.beginPath();x.arc(px,py+4,r-8,.2,Math.PI-.2);x.fill();x.fillStyle='rgba(230,245,255,.6)';x.fillRect(px-10,py-r-34,20,36);x.strokeRect(px-10,py-r-34,20,36);}
+fl(870,290,'#ee8a2a',46);fl(980,330,'#c8e07a',36);poly([[1070,230],[1100,230],[1100,290],[1130,360],[1040,360],[1070,290]],'rgba(230,245,255,.6)',INK);poly([[1050,330],[1120,330],[1130,360],[1040,360]],'#f4cf3a');poly([[900,420],[1010,420],[1030,440],[880,440]],'#44444e',INK,4);
+// 4 thorns
+box(1180,90,360,380,'Thorns (in fur / bushes)');x.strokeStyle='#4a3418';x.lineWidth=8;x.lineCap='round';x.beginPath();x.moveTo(1260,380);x.quadraticCurveTo(1340,250,1480,230);x.stroke();for(const [a,b] of [[1300,320],[1350,280],[1410,250],[1450,238]]){poly([[a,b],[a+16,b-30],[a+24,b-4]],'#efe8d6','#2a1c0c',2);}for(const [a,b] of [[1300,334],[1380,262]])poly([[a,b],[a-14,b+30],[a-24,b+6]],'#efe8d6','#2a1c0c',2);
+// 5 tunic pattern
+box(1560,90,320,380,'Leopard-print fur tunic');poly([[1620,180],[1820,180],[1840,380],[1600,380]],'#e8892f',INK);for(const [a,b] of [[1670,230],[1760,250],[1700,310],[1790,330],[1640,350],[1740,370]]){x.fillStyle='#6a3410';x.beginPath();x.ellipse(a,b,16,9,.5,0,6.3);x.fill();}
+// 6 acacia
+box(40,500,360,380,'Acacia tree');x.strokeStyle='#4a3418';x.lineWidth=14;x.beginPath();x.moveTo(220,820);x.quadraticCurveTo(230,730,210,680);x.moveTo(210,680);x.lineTo(150,640);x.moveTo(210,680);x.lineTo(280,640);x.stroke();x.fillStyle='#6a8a44';for(const [a,b,r] of [[220,600,120],[140,620,70],[290,620,70]]){x.beginPath();x.ellipse(a,b,r,26,0,0,6.3);x.fill();}
+// 7 boulder
+box(420,500,360,380,'Boulders');for(const [a,b,w,h,col] of [[470,740,180,100,'#b86a38'],[620,770,120,70,'#c07a44']]){x.beginPath();x.moveTo(a,b+h);x.bezierCurveTo(a-10,b+20,a+w*.3,b-10,a+w*.5,b-10);x.bezierCurveTo(a+w*.9,b-10,a+w*1.05,b+30,a+w,b+h);x.closePath();x.fillStyle=col;x.fill();x.strokeStyle=INK;x.lineWidth=6;x.stroke();}
+// 8 grass tufts
+box(800,500,360,380,'Grass tufts');for(const [a,b] of [[880,820],[980,800],[1080,830]]){x.strokeStyle=(a%200)?'#c8a050':'#9a7a30';x.lineWidth=6;for(let k=0;k<7;k++){x.beginPath();x.moveTo(a+k*6,b);x.quadraticCurveTo(a+k*9-12,b-50,a+k*12-24,b-110+k%3*10);x.stroke();}}
+// 9 cave mouth
+box(1180,500,360,380,'Cave mouth');x.beginPath();x.ellipse(1360,730,110,130,0,0,6.3);x.fillStyle='#1a0e0a';x.fill();x.strokeStyle=INK;x.lineWidth=8;x.stroke();x.strokeStyle='#d6905a';x.lineWidth=14;x.beginPath();x.ellipse(1360,730,125,145,0,Math.PI*.9,Math.PI*2.1);x.stroke();
+// 10 sun
+box(1560,500,320,380,'Swirl sun (savanna)');let rg=x.createRadialGradient(1720,690,10,1720,690,150);rg.addColorStop(0,'#fffbe0');rg.addColorStop(1,'rgba(255,240,150,0)');x.fillStyle=rg;x.fillRect(1560,540,320,300);x.fillStyle='#fffbe0';x.beginPath();x.arc(1720,690,56,0,6.3);x.fill();
+// subtitle art
+x.fillStyle='rgba(30,20,10,.5)';x.beginPath();x.roundRect(40,910,1840,270,20);x.fill();T('SUBTITLE ARTWORK  -  bold white, thick black outline, current word in yellow, bottom-centre, 2-3 words (no logo)',960,950,26,'#fff');
+function sub(words,hi,cx,cy){x.font='900 78px "Arial Black",Impact,sans-serif';x.textAlign='left';x.lineJoin='round';let tot=words.map(w=>x.measureText(w+' ').width);let sum=tot.reduce((a,b)=>a+b,0),px=cx-sum/2;words.forEach((w,i)=>{x.lineWidth=16;x.strokeStyle='#000';x.strokeText(w,px,cy);x.fillStyle=i===hi?'#ffd900':'#fff';x.fillText(w,px,cy);px+=tot[i];});}
+sub(['वो','एक','बंदर','था'],2,480,1070);sub(['IT','WAS','AN','APE'],0,1440,1070);sub(['THE','MISSING','LINK'],1,960,1150);
+</script>

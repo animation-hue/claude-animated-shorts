@@ -25,6 +25,14 @@
     headRx: 142, headRy: 132, outfit: 'tee', c1: '#e8702a', c2: '#2f5d8a', c3: '#ffffff', shoe: '#e8e0d0', scale: 0.74, brow: 1.0, blush: true };
   SPECS.nani = { name: 'nani', skin: '#cf9566', skinSh: '#aa7448', hair: 'nanibun', hairC: '#d9d6d2', bodyW: 205, bodyH: 275, legLen: 340,
     headRx: 122, headRy: 116, outfit: 'saree', c1: '#f1e8d8', c2: '#9c2f3c', c3: '#d9a441', shoe: '#6b4a3a', scale: 0.93, glasses: true, wrinkles: true, lean: 0.05, bindi: true };
+
+  // ===== REFERENCE-PROJECT CAST (Why Humans Are Naked) =====
+  SPECS.caveman = { name: 'caveman', skin: '#e4a577', skinSh: '#c08258', hair: 'wild', hairC: '#4a2a18', beard: true, beardC: '#4a2a18', bodyW: 225, bodyH: 290, legLen: 330,
+    headRx: 134, headRy: 124, outfit: 'furtunic', c1: '#e8892f', c2: '#7a3a14', c3: '#5a3418', shoe: '#8a5a38', scale: 1, brow: 1.4 };
+  SPECS.scientist = { name: 'scientist', skin: '#f0b890', skinSh: '#d4916a', hair: 'messy', hairC: '#7a4a28', beard: true, beardC: '#8a5a32', glasses: true, bodyW: 210, bodyH: 295, legLen: 340,
+    headRx: 126, headRy: 120, outfit: 'labcoat', c1: '#f4f1ea', c2: '#f4f1ea', c3: '#6a5a46', pants: '#4a4034', shoe: '#2a1b12', scale: 1, brow: 1.0 };
+  SPECS.youman = { name: 'youman', skin: '#f2b88f', skinSh: '#d9946c', hair: 'short', hairC: '#4a2e1c', bodyW: 215, bodyH: 300, legLen: 365,
+    headRx: 124, headRy: 118, outfit: 'hoodie', c1: '#8a8f98', c2: '#e8e8ee', c3: '#3f6aa8', pants: '#3f6aa8', shoe: '#e8e0d0', scale: 1, brow: 0.9 };
   const GHOST = { skin: '#a9b5c2', skinSh: '#7f8ea0', hairC: '#0b0912', eyes: 'black', ghost: true };
   SPECS.champa = { name: 'champa', skin: BR, skinSh: BRS, hair: 'longwet', hairC: '#17111c', bodyW: 176, bodyH: 255, legLen: 300,
     headRx: 124, headRy: 118, outfit: 'frock', c1: '#9fc2d8', c2: '#fff4e0', c3: '#c8402f', shoe: '#5b4a52', scale: 0.88, blush: true, skirt: 120 };
@@ -95,7 +103,7 @@
       const hx = g.cx + s * hipW, hy = g.hipY - 8;
       const ax = hx + s * 6 + swing, ay = 975 - lift - 10;
       const kx = (hx + ax) / 2 + s * 4 + swing * 0.2, ky = (hy + ay) / 2 - Math.abs(swing) * 0.1;
-      line(ctx, [[hx, hy], [kx, ky], [ax, ay]], 14, INK);
+      if (sp.pants) { line(ctx, [[hx, hy], [kx, ky], [ax, ay - 14]], 40, INK); line(ctx, [[hx, hy], [kx, ky], [ax, ay - 14]], 30, sp.pants); } else line(ctx, [[hx, hy], [kx, ky], [ax, ay]], 14, INK);
       // shoe
       if (sp.ghost) { ctx.save(); ctx.globalAlpha = 0.0; ctx.restore(); }
       ctx.save(); ctx.translate(ax, ay + 6);
@@ -233,6 +241,29 @@
         ctx.beginPath(); ctx.moveTo(cx - 14, hipY - 82); ctx.lineTo(cx - 54, hipY - 56); ctx.lineTo(cx - 50, hipY - 104); ctx.closePath(); ctx.moveTo(cx + 14, hipY - 82); ctx.lineTo(cx + 54, hipY - 56); ctx.lineTo(cx + 50, hipY - 104); ctx.closePath(); ctx.fillStyle = sp.c3; ctx.fill(); ink2(ctx, 3);
         if (sp.tattered) { ctx.strokeStyle = 'rgba(20,20,40,.25)'; ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(cx - 60 + i * 30, shoulderY + 140); ctx.lineTo(cx - 40 + i * 30, shoulderY + 200); ctx.stroke(); } }
         break; }
+      case 'hoodie': {
+        ctx.beginPath(); ctx.moveTo(cx - 62, shoulderY - 6); ctx.quadraticCurveTo(cx, shoulderY + 58, cx + 62, shoulderY - 6); ctx.closePath(); ctx.fillStyle = shade(sp.c1, -0.18); ctx.fill(); ink2(ctx, 5);
+        line(ctx, [[cx - 18, shoulderY + 30], [cx - 22, shoulderY + 120]], 5, sp.c2); line(ctx, [[cx + 18, shoulderY + 30], [cx + 22, shoulderY + 120]], 5, sp.c2);
+        ctx.beginPath(); ctx.roundRect(cx - w * 0.42, hipY - 130, w * 0.84, 62, 14); fillStroke(ctx, shade(sp.c1, -0.1), 5);
+        ctx.fillStyle = sp.c3; ctx.fillRect(cx - w, hipY - 36, w * 2, 60); line(ctx, [[cx - w, hipY - 36], [cx + w, hipY - 36]], 6, INK);
+        break; }
+      case 'furtunic': {
+        ctx.beginPath(); ctx.moveTo(cx - w * 0.5, shoulderY + 30); ctx.lineTo(cx - w * 0.05, shoulderY - 10); ctx.lineTo(cx + w * 0.5, shoulderY + 4);
+        for (let i = 0; i <= 7; i++) ctx.lineTo(cx + w * 0.55 - i * (w * 1.1 / 7), hipY - 20 + (i % 2 ? 26 : 0));
+        ctx.closePath(); ctx.fillStyle = sp.c1; ctx.fill(); ink2(ctx, 5);
+        ctx.fillStyle = sp.c2; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(cx - w * 0.4 + (i % 3) * w * 0.38, shoulderY + 70 + Math.floor(i / 3) * 70, 16, 8, 0.6 + i, 0, TAU); ctx.fill(); }
+        line(ctx, [[cx - w * 0.5, shoulderY + 30], [cx - w * 0.05, shoulderY - 10]], 7, sp.c3);
+        line(ctx, [[cx - w * 0.5, hipY - 40], [cx + w * 0.5, hipY - 56]], 10, sp.c3);
+        break; }
+      case 'labcoat': {
+        ctx.beginPath(); ctx.moveTo(cx - 40, shoulderY - 6); ctx.lineTo(cx + 40, shoulderY - 6); ctx.lineTo(cx + 26, hipY - 20); ctx.lineTo(cx - 26, hipY - 20); ctx.closePath(); ctx.fillStyle = sp.c2; ctx.fill(); ink2(ctx, 5);
+        ctx.fillStyle = sp.c3; ctx.fillRect(cx - 24, shoulderY + 40, 48, hipY - shoulderY - 70);
+        line(ctx, [[cx - 40, shoulderY - 6], [cx - 14, shoulderY + 110]], 6, INK); line(ctx, [[cx + 40, shoulderY - 6], [cx + 14, shoulderY + 110]], 6, INK);
+        ctx.beginPath(); ctx.moveTo(cx - 40, shoulderY - 6); ctx.lineTo(cx - 14, shoulderY + 110); ctx.lineTo(cx - 52, shoulderY + 70); ctx.closePath(); ctx.fillStyle = sp.c2; ctx.fill(); ink2(ctx, 4);
+        ctx.beginPath(); ctx.moveTo(cx + 40, shoulderY - 6); ctx.lineTo(cx + 14, shoulderY + 110); ctx.lineTo(cx + 52, shoulderY + 70); ctx.closePath(); ctx.fillStyle = sp.c2; ctx.fill(); ink2(ctx, 4);
+        ctx.beginPath(); ctx.roundRect(cx + w * 0.18, hipY - 150, 56, 50, 8); ctx.fillStyle = shade(sp.c2, -0.06); ctx.fill(); ink2(ctx, 4);
+        ctx.fillStyle = sp.c2; ctx.fillRect(cx - w, hipY - 70, w * 2, 66); line(ctx, [[cx - w, hipY - 70], [cx + w, hipY - 70]], 5, INK);
+        break; }
       case 'cardiganW':
         ctx.beginPath(); ctx.moveTo(cx - 44, shoulderY - 6); ctx.quadraticCurveTo(cx, shoulderY + 70, cx + 44, shoulderY - 6); ctx.closePath();
         ctx.fillStyle = sp.c2; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
@@ -273,6 +304,14 @@
     ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.stroke();
 
     if (pose.back) { ctx.beginPath(); ctx.ellipse(cx, cy + 6, rx * 1.12, ry * 1.1, 0, 0, TAU); fillStroke(ctx, sp.hairC, 7); ctx.strokeStyle = 'rgba(150,180,220,.2)'; ctx.lineWidth = 4; for (let k = -5; k <= 5; k++) { ctx.beginPath(); ctx.moveTo(cx + k * 6, cy - ry); ctx.quadraticCurveTo(cx + k * 22, cy, cx + k * 14, cy + ry * 0.9); ctx.stroke(); } return; }
+    if (sp.beard && !pose.back) {
+      const bc = sp.beardC || sp.hairC; ctx.beginPath(); ctx.moveTo(cx - rx * 1.0, cy + ry * 0.1);
+      ctx.bezierCurveTo(cx - rx * 1.12, cy + ry * 1.0, cx - rx * 0.5, cy + ry * 1.5, cx, cy + ry * 1.46);
+      ctx.bezierCurveTo(cx + rx * 0.5, cy + ry * 1.5, cx + rx * 1.12, cy + ry * 1.0, cx + rx * 1.0, cy + ry * 0.1);
+      ctx.bezierCurveTo(cx + rx * 0.8, cy + ry * 0.5, cx + rx * 0.4, cy + ry * 0.3, cx, cy + ry * 0.36); ctx.bezierCurveTo(cx - rx * 0.4, cy + ry * 0.3, cx - rx * 0.8, cy + ry * 0.5, cx - rx * 1.0, cy + ry * 0.1); ctx.closePath(); fillStroke(ctx, bc, 7);
+      ctx.strokeStyle = 'rgba(255,230,190,.16)'; ctx.lineWidth = 5; for (let k = -4; k <= 4; k++) { ctx.beginPath(); ctx.moveTo(cx + k * 22, cy + ry * 0.45); ctx.quadraticCurveTo(cx + k * 26, cy + ry * 1.0, cx + k * 20, cy + ry * 1.3); ctx.stroke(); }
+      ell(ctx, cx, cy + ry * 0.55, rx * 0.42, ry * 0.2, sp.skin, null);
+    }
     drawHair(ctx, sp, cx, cy);
 
     // ---- face ----
@@ -415,6 +454,19 @@
         ctx.beginPath(); ctx.moveTo(cx - rx * 1.03, cy + 6); ctx.bezierCurveTo(cx - rx * 1.18, cy - ry * 1.28, cx + rx * 1.18, cy - ry * 1.28, cx + rx * 1.03, cy + 6);
         ctx.bezierCurveTo(cx + rx * 0.9, cy - ry * 0.4, cx + rx * 0.3, cy - ry * 0.6, cx, cy - ry * 0.7); ctx.bezierCurveTo(cx - rx * 0.3, cy - ry * 0.6, cx - rx * 0.9, cy - ry * 0.4, cx - rx * 1.03, cy + 6); ctx.closePath(); fillStroke(ctx, c, 7);
         for (const s of [-1, 1]) { let x = cx + s * rx * 1.0, y = cy + ry * 0.2; for (let k = 0; k < 7; k++) { ell(ctx, x + s * k * 3, y + k * 30, 20 - k * 1.2, 17, c, INK, 5); } ell(ctx, x + s * 21, y + 7 * 30 + 2, 13, 11, '#9c2f3c', INK, 4); }
+        break; }
+      case 'wild': {
+        // big shaggy caveman mane
+        ctx.beginPath(); ctx.moveTo(cx - rx * 1.15, cy + ry * 0.35);
+        const n = 14; for (let i = 0; i <= n; i++) { const a = Math.PI + (i / n) * Math.PI; const rr = 1.28 + (i % 2 ? 0.34 : 0.0) + Math.sin(i * 2.3) * 0.08; ctx.lineTo(cx + Math.cos(a) * rx * rr, cy - ry * 0.1 + Math.sin(a) * ry * rr * 1.05); }
+        ctx.lineTo(cx + rx * 1.15, cy + ry * 0.35); ctx.lineTo(cx + rx * 0.95, cy - ry * 0.1);
+        ctx.bezierCurveTo(cx + rx * 0.9, cy - ry * 0.6, cx + rx * 0.3, cy - ry * 0.55, cx + rx * 0.05, cy - ry * 0.7); ctx.bezierCurveTo(cx - rx * 0.4, cy - ry * 0.5, cx - rx * 0.9, cy - ry * 0.5, cx - rx * 0.95, cy - ry * 0.1); ctx.closePath(); fillStroke(ctx, c, 7);
+        ctx.strokeStyle = 'rgba(255,220,170,.18)'; ctx.lineWidth = 6; for (let k = -4; k <= 4; k++) { ctx.beginPath(); ctx.moveTo(cx + k * 18, cy - ry * 1.05); ctx.quadraticCurveTo(cx + k * 26, cy - ry * 0.8, cx + k * 14, cy - ry * 0.6); ctx.stroke(); }
+        break; }
+      case 'messy': {
+        ctx.beginPath(); ctx.moveTo(cx - rx * 1.04, cy + 4);
+        const n = 11; for (let i = 0; i <= n; i++) { const a = Math.PI + (i / n) * Math.PI; const rr = 1.12 + (i % 2 ? 0.22 : 0.02); ctx.lineTo(cx + Math.cos(a) * rx * rr, cy - ry * 0.05 + Math.sin(a) * ry * rr * 1.04); }
+        ctx.lineTo(cx + rx * 1.04, cy + 4); ctx.bezierCurveTo(cx + rx * 0.9, cy - ry * 0.45, cx + rx * 0.2, cy - ry * 0.6, cx - rx * 0.1, cy - ry * 0.7); ctx.bezierCurveTo(cx - rx * 0.4, cy - ry * 0.5, cx - rx * 0.9, cy - ry * 0.45, cx - rx * 1.04, cy + 4); ctx.closePath(); fillStroke(ctx, c, 7);
         break; }
       case 'oldwoman': {
         ell(ctx, cx, cy - ry * 1.12, rx * 0.46, rx * 0.4, c, INK, 7); // bun

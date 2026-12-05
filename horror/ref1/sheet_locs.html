@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf8><body style="margin:0"><canvas id=c width=1920 height=1080></canvas>
+<script src="locs.js"></script><script>
+const q=new URLSearchParams(location.search).get('m')||'A_SUNSET_CLIFF';const c=document.getElementById('c'),x=c.getContext('2d');
+if(q==='all'){c.width=1920;c.height=1130;x.fillStyle='#222';x.fillRect(0,0,1920,1130);['A_SUNSET_CLIFF','B_CAVE_WALL','C_LAB','D_SAVANNA'].forEach((n,i)=>{x.drawImage(REFLOCS[n](),(i%2)*960,(i>>1)*565,960,540);x.fillStyle='#fff';x.font='bold 30px sans-serif';x.fillText(n,(i%2)*960+16,(i>>1)*565+40);});}
+else x.drawImage(REFLOCS[q](),0,0);
+</script>
