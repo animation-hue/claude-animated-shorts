@@ -9,6 +9,7 @@ import { KarelaFilm, KARELA_FRAMES } from "./videos/karela/Karela";
 import { SamosaFilm, SAMOSA_FRAMES } from "./videos/samosa/Samosa";
 import { BandKamraFilm, BANDKAMRA_FRAMES } from "./videos/bandkamra/BandKamra";
 import { GharArt, GHAR_FRAMES } from "./videos/gharmein/GharArt";
+import { GharFilm, FILM_FRAMES } from "./videos/gharmein/GharFilm";
 import { GharBoard, GHAR_FRAMES as GHAR_BOARD_FRAMES } from "./videos/gharmein/GharBoard";
 import { BandKamraShort1, BandKamraShort2, BandKamraShort3, SHORT1_FRAMES, SHORT2_FRAMES, SHORT3_FRAMES } from "./videos/bandkamra/BandKamraShorts";
 
@@ -33,6 +34,8 @@ export const Root: React.FC = () => (
     <Composition id="BandKamraShort2" component={BandKamraShort2} durationInFrames={SHORT2_FRAMES} fps={24} width={1080} height={1920} />
     <Composition id="BandKamraShort3" component={BandKamraShort3} durationInFrames={SHORT3_FRAMES} fps={24} width={1080} height={1920} />
     <Composition id="GharArt" component={GharArt} durationInFrames={GHAR_FRAMES} fps={24} width={1920} height={1080} />
+    <Composition id="GharFilm" component={GharFilm} durationInFrames={FILM_FRAMES} fps={24} width={1920} height={1080} />
+    <Composition id="GharFilm2K" component={GharFilm} durationInFrames={FILM_FRAMES} fps={24} width={2560} height={1440} />
     <Composition id="GharBoard" component={GharBoard} durationInFrames={GHAR_BOARD_FRAMES} fps={24} width={1920} height={1080} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
   </>

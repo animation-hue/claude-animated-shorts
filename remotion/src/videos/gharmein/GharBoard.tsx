@@ -20,16 +20,16 @@ import { Pool, Actor, Fx, person, blob, prepare, SU } from "./cast";
 import { AMIT_PJ, AMIT_COPY, SHADOWMAN, COP1, COP2 } from "./toon";
 
 
-type Cast = { who: string; x: number; z: number; s?: number; expr: string; facing?: -1 | 0 | 1; mode?: "stand" | "sit" | "lie"; y?: number; back?: boolean };
-type SetN = "bed" | "liv" | "kit" | "ext";
-type Mood = "moon" | "warm" | "dim" | "day" | "dark";
-type View = { id: string; set: SetN; mood: Mood; pos: [number, number, number]; look: [number, number, number]; fov: number; dof: number; focus?: [number, number, number]; ceiling?: boolean; south?: boolean; hand?: boolean; moon?: boolean; moonPos?: [number, number, number]; bat?: [number, number, number, number]; jeep?: boolean; lit?: number[]; cast?: Cast[]; roll?: number };
+export type Cast = { who: string; x: number; z: number; s?: number; expr: string; facing?: -1 | 0 | 1; mode?: "stand" | "sit" | "lie"; y?: number; back?: boolean; talk?: string | null; lid?: number; ht?: number };
+export type SetN = "bed" | "liv" | "kit" | "ext";
+export type Mood = "moon" | "warm" | "dim" | "day" | "dark";
+export type View = { id: string; set: SetN; mood: Mood; pos: [number, number, number]; look: [number, number, number]; fov: number; dof: number; focus?: [number, number, number]; ceiling?: boolean; south?: boolean; hand?: boolean; moon?: boolean; moonPos?: [number, number, number]; bat?: [number, number, number, number]; jeep?: boolean; lit?: number[]; cast?: Cast[]; roll?: number };
 const WHO = { amit: { i: 1, o: AMIT_PJ, okey: "amit" }, copy: { i: 2, o: AMIT_COPY, okey: "copy" }, shadow: { i: 3, o: SHADOWMAN, okey: "shadow" }, cop1: { i: 4, o: COP1, okey: "cop1" }, cop2: { i: 5, o: COP2, okey: "cop2" } };
-const A = (x: number, z: number, expr = "worried", s = 0.84, extra: Partial<Cast> = {}): Cast => ({ who: "amit", x, z, s, expr, ...extra });
-const SH = (x: number, z: number, s = 1.2, extra: Partial<Cast> = {}): Cast => ({ who: "shadow", x, z, s, expr: "hollow", ...extra });
-const CP = (x: number, z: number, expr = "hollow_smile", s = 0.84, extra: Partial<Cast> = {}): Cast => ({ who: "copy", x, z, s, expr, ...extra });
-const LIE: Partial<Cast> = { mode: "lie", y: 0.95 };
-const BK: Partial<Cast> = { back: true };
+export const A = (x: number, z: number, expr = "worried", s = 0.84, extra: Partial<Cast> = {}): Cast => ({ who: "amit", x, z, s, expr, ...extra });
+export const SH = (x: number, z: number, s = 1.2, extra: Partial<Cast> = {}): Cast => ({ who: "shadow", x, z, s, expr: "hollow", ...extra });
+export const CP = (x: number, z: number, expr = "hollow_smile", s = 0.84, extra: Partial<Cast> = {}): Cast => ({ who: "copy", x, z, s, expr, ...extra });
+export const LIE: Partial<Cast> = { mode: "lie", y: 0.95 };
+export const BK: Partial<Cast> = { back: true };
 export const VIEWS_ALL: View[] = [
   { id: "ext_night", set: "ext", mood: "dim", pos: [296, 2.6, -15], look: [300.5, 3.0, 0], fov: 50, dof: 2, moon: true, lit: [2] },
   { id: "ext_window", set: "ext", mood: "dim", pos: [297.0, 3.6, -8], look: [296.8, 4.2, 0], fov: 34, dof: 4, moon: true, lit: [2] },
@@ -90,9 +90,10 @@ const mkBat = () => { const g = new THREE.Group(), m = new THREE.MeshBasicMateri
   g.add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5).translate(-0.03, 0.05, 0.14), new THREE.MeshBasicMaterial({ color: "#ff3030" })), new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5).translate(0.03, 0.05, 0.14), new THREE.MeshBasicMaterial({ color: "#ff3030" })));
   g.visible = false; return g; };
 
-const Inner: React.FC<{ id: number }> = ({ id }) => {
+export type Extra = { lk?: number; shake?: [number, number, number]; handZ?: number; flap?: number; jeepX?: number; hideCast?: boolean };
+export const ShotScene: React.FC<{ view: View; ex?: Extra }> = ({ view, ex = {} }) => {
   const { camera, scene } = useThree();
-  const view = VIEWS[id];
+  const lk = ex.lk ?? 1;
   const S = useMemo(() => {
     const room = buildRoom(scene), liv = buildLiving(scene), kit = buildKitchen(scene), ext = buildExterior(scene), bat = mkBat(); scene.add(bat);
     const pool = new Pool(), actors: Actor[] = [], fxs: Fx[] = [];
@@ -108,34 +109,34 @@ const Inner: React.FC<{ id: number }> = ({ id }) => {
       <primitive object={fx.bloom} dispose={null} /><primitive object={fx.tone} dispose={null} /><primitive object={fx.grade} dispose={null} />
     </></EffectComposer>), [fx]);
   const cam = camera as THREE.PerspectiveCamera, { room, liv, kit, ext, bat, pool, actors, fxs, hemi, sun } = S;
-  cam.position.set(...view.pos); cam.up.set(0, 1, 0); cam.lookAt(...view.look); if (view.roll) cam.rotateZ(view.roll); cam.fov = view.fov; cam.near = 0.08; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
+  cam.position.set(...view.pos); cam.up.set(0, 1, 0); cam.lookAt(...view.look); if (view.roll) cam.rotateZ(view.roll); if (ex.shake) cam.position.add(new THREE.Vector3(...ex.shake)); cam.fov = view.fov; cam.near = 0.08; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
   const focus = new THREE.Vector3(...(view.focus ?? view.look));
   // sets: only the one in shot is visible
   room.root.visible = view.set === "bed"; liv.root.visible = view.set === "liv"; kit.root.visible = view.set === "kit"; ext.root.visible = view.set === "ext";
-  room.ceiling.visible = view.ceiling !== false; room.southWall.visible = true; room.hand.visible = !!view.hand; liv.ceiling.visible = view.set === "liv"; kit.ceiling.visible = view.set === "kit";
-  ext.jeep.visible = !!view.jeep; const night = view.mood !== "day"; ext.lit.forEach((m, i) => { const on = view.lit?.includes(i); m.material.color.set(on ? "#ffc070" : night ? "#0c1224" : "#7fa0c0"); if (on) m.material.color.multiplyScalar(2.2); });
+  room.ceiling.visible = view.ceiling !== false; room.southWall.visible = true; room.hand.visible = !!view.hand; room.hand.position.z = ex.handZ ?? 0; liv.ceiling.visible = view.set === "liv"; kit.ceiling.visible = view.set === "kit";
+  ext.jeep.visible = !!view.jeep; if (ex.jeepX !== undefined) ext.jeep.position.x = ex.jeepX; const night = view.mood !== "day"; ext.lit.forEach((m, i) => { const on = view.lit?.includes(i); m.material.color.set(on ? "#ffc070" : night ? "#0c1224" : "#7fa0c0"); if (on) m.material.color.multiplyScalar(2.2); });
   ext.lamp.visible = night; ext.porch.visible = night; room.lampGlow.visible = night;
   // light
   const M = MOODS[view.mood], base = M.base === "day" ? LIGHTS.day : moodLight(LIGHTS.day, "night"), K = M.base === "day" ? LOOK.day : moodLook(LOOK.day, "night");
   const L = { ...base, ...M.o };
-  hemi.color.set(M.hemi[0]); hemi.groundColor.set(M.hemi[1]); hemi.intensity = L.hemiI; sun.color.set(M.sun); sun.intensity = L.sunI;
+  hemi.color.set(M.hemi[0]); hemi.groundColor.set(M.hemi[1]); hemi.intensity = L.hemiI * lk; sun.color.set(M.sun); sun.intensity = L.sunI * lk;
   const sc0 = SETC[view.set], sd = new THREE.Vector3(...sc0.dir).normalize();
   sun.position.set(sc0.target[0] + sd.x * 60, sc0.target[1] + sd.y * 60, sc0.target[2] + sd.z * 60); sun.target.position.set(...sc0.target);
-  const ex = view.set === "ext" ? 16 : 9, sc = sun.shadow.camera; sc.left = -ex; sc.right = ex; sc.top = ex; sc.bottom = -ex; sc.near = 20; sc.far = 140; sc.updateProjectionMatrix(); sun.shadow.bias = L.bias; sun.shadow.normalBias = L.normalBias * 1.4;
-  TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift); TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = 1.05;
+  const exs = view.set === "ext" ? 16 : 9, sc = sun.shadow.camera; sc.left = -exs; sc.right = exs; sc.top = exs; sc.bottom = -exs; sc.near = 20; sc.far = 140; sc.updateProjectionMatrix(); sun.shadow.bias = L.bias; sun.shadow.normalBias = L.normalBias * 1.4;
+  TONE.uLitCol.value.set(L.lit[0] * lk, L.lit[1] * lk, L.lit[2] * lk); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift); TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = 1.05;
   CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad; CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
   scene.background = new THREE.Color(M.bg); scene.fog = new THREE.Fog(M.fog, 30, 200); untone(L.fog, scene.fog.color);
   room.sky.visible = night; room.stars.visible = night; room.sky.position.copy(cam.position); room.stars.position.copy(cam.position);
   room.moon.visible = !!view.moon; if (view.set === "bed") room.moon.position.set(...(view.moonPos ?? [46, 24, -3])); else room.moon.position.set(cam.position.x - 60, 44, cam.position.z + 60);
   room.root.traverse((o: any) => { const m = o.material; if (m && m.isMeshBasicMaterial && !m.map && m.color) { if (m.userData.g === undefined) m.userData.g = Math.abs(m.color.b - 0.34) < 0.02 && Math.abs(m.color.r - 0.1) < 0.02; if (m.userData.g) m.color.set(night ? "#0c1a3a" : "#9fd0f5").multiplyScalar(night ? 1 : 1.5); } });
   room.fan.rotation.y = 0.6;
-  bat.visible = !!view.bat; if (view.bat) { bat.position.set(view.bat[0], view.bat[1], view.bat[2]); bat.scale.setScalar(view.bat[3]); bat.lookAt(cam.position); }
+  bat.visible = !!view.bat; if (view.bat) { bat.position.set(view.bat[0], view.bat[1], view.bat[2]); bat.scale.setScalar(view.bat[3]); bat.lookAt(cam.position); bat.rotateZ(ex.flap ?? 0); }
   // the cast: lit ink cards
   const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), fw = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 2).negate(), ci = { pos: cam.position, right, fwd: fw };
   prepare(ci); const places = [], fxp = [], tmp = { places, fx: fxp };
   (view.cast ?? []).forEach((c) => {
     const w = WHO[c.who], sp = c.who === "shadow" ? "hollow" : c.expr, lie = c.mode === "lie";
-    const p = person(ci, w, c.x, c.y ?? 0, c.z, { side: false, mirror: false }, { mode: c.mode === "sit" ? "sit" : "stand", expr: sp, blink: 0, facing: c.facing ?? 0, back: c.back, headTilt: c.who === "copy" ? 0.12 : 0 }, {}, c.s ?? 0.85) as any;
+    const p = person(ci, w, c.x, c.y ?? 0, c.z, { side: false, mirror: false }, { mode: c.mode === "sit" ? "sit" : "stand", expr: sp, blink: c.lid ?? 0, facing: c.facing ?? 0, back: c.back, headTilt: c.ht ?? (c.who === "copy" ? 0.12 : 0), talk: (c.talk as any) ?? null }, {}, c.s ?? 0.85) as any;
     p.lie = lie; places.push(p); if (!lie) blob(tmp, c.x, c.y ?? 0, c.z, c.s ?? 0.85, 0.9);
   });
   const used = [];
@@ -158,7 +159,7 @@ export const GharBoard: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#0b1430" }}>
       <ThreeCanvas width={width} height={height} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }} camera={{ fov: 60, near: 0.08, far: 1500 }}>
-        <Inner id={Math.min(f, VIEWS.length - 1)} />
+        <ShotScene view={VIEWS[Math.min(f, VIEWS.length - 1)]} />
       </ThreeCanvas>
     </AbsoluteFill>
   );
