@@ -169,18 +169,18 @@
     rect(c, 780, 270, 360, 420, '#1c1008', INK, 5); rect(c, 796, 286, 328, 404, '#4a2c18'); for (let k = 0; k < 6; k++) rect(c, 796 + k * 55, 286, 3, 404, 'rgba(0,0,0,.55)'); strokes(c, 796, 286, 328, 404, 80, ['#6a4224', '#2a160a'], 80, 1.5, .12);
     rect(c, 800, 460, 320, 14, '#2a2a30', INK, 2); rect(c, 800, 520, 320, 14, '#2a2a30', INK, 2);
     // latch + padlock
-    rect(c, 1060, 470, 50, 20, '#6a6a76', INK, 2); c.fillStyle = o.open ? 'rgba(0,0,0,0)' : '#b8a040'; c.beginPath(); c.roundRect(1070, 492, 34, 30, 5); c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); c.beginPath(); c.arc(1087, o.open ? 484 : 492, 14, Math.PI, 0); c.stroke();
+    rect(c, 1060, 470, 50, 20, '#6a6a76', INK, 2); if (!o.nolock) { c.fillStyle = o.open ? 'rgba(0,0,0,0)' : '#b8a040'; c.beginPath(); c.roundRect(1070, 492, 34, 30, 5); c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); c.beginPath(); c.arc(1087, o.open ? 484 : 492, 14, Math.PI, 0); c.stroke(); }
     // ledge + diya
     rect(c, 880, 680, 160, 18, '#6a6a60', INK, 3);
-    if (!o.dead) { c.fillStyle = '#c4682e'; c.beginPath(); c.ellipse(960, 672, 36, 12, 0, 0, 6.3); c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffd06a'; c.beginPath(); c.moveTo(960, 626); c.quadraticCurveTo(978, 654, 960, 666); c.quadraticCurveTo(942, 654, 960, 626); c.fill(); glow(c, 960, 660, 440, 'rgba(255,170,70,.65)'); }
+    if (o.nodiya) { /* bare ledge: diya drawn by animation */ } else if (!o.dead) { c.fillStyle = '#c4682e'; c.beginPath(); c.ellipse(960, 672, 36, 12, 0, 0, 6.3); c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffd06a'; c.beginPath(); c.moveTo(960, 626); c.quadraticCurveTo(978, 654, 960, 666); c.quadraticCurveTo(942, 654, 960, 626); c.fill(); glow(c, 960, 660, 440, 'rgba(255,170,70,.65)'); }
     else { c.fillStyle = '#6a3a22'; c.beginPath(); c.ellipse(960, 672, 36, 12, 0, 0, 6.3); c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); c.strokeStyle = 'rgba(180,180,200,.4)'; c.lineWidth = 4; c.beginPath(); c.moveTo(960, 660); c.quadraticCurveTo(940, 620, 965, 590); c.stroke(); }
     // cobweb + hanging dead bulb
     c.strokeStyle = 'rgba(220,220,230,.35)'; c.lineWidth = 1.5; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(700, 260); c.quadraticCurveTo(740 + k * 6, 300 + k * 10, 700 + k * 22, 340 + k * 18); c.stroke(); }
     c.strokeStyle = '#222'; c.lineWidth = 3; c.beginPath(); c.moveTo(960, 40); c.lineTo(960, 180); c.stroke(); c.fillStyle = '#403a30'; c.beginPath(); c.ellipse(960, 196, 16, 22, 0, 0, 6.3); c.fill();
     c.fillStyle = 'rgba(0,0,12,.5)'; c.fillRect(0, 0, W, H);
-    if (!o.dead) { /* re-lighten near diya */ glow(c, 960, 640, 520, 'rgba(255,160,60,.35)', 1, 'screen'); } else { glow(c, 960, 500, 700, 'rgba(70,90,150,.18)'); }
+    if (!o.dead && !o.nodiya) { /* re-lighten near diya */ glow(c, 960, 640, 520, 'rgba(255,160,60,.35)', 1, 'screen'); } else { glow(c, 960, 500, 700, 'rgba(70,90,150,.18)'); }
   }
-  L.L04_STAIRS_DOOR = (o = {}) => { seed = 44; const s = mk(), c = s.getContext('2d'); stairs(c, { dead: o.dead });
+  L.L04_STAIRS_DOOR = (o = {}) => { seed = 44; const s = mk(), c = s.getContext('2d'); stairs(c, o);
     if (o.people) o.people.forEach(p => person(c, ...p)); else { person(c, 'riya', { expr: 'scared', armR: [0.4, 0.3], look: .3 }, 760, 1010, 0.62, '#1a2030', .3); person(c, 'monu', { expr: 'scared', armL: [1.4, 0.5], armR: [1.3, 0.4] }, 1010, 1040, 0.62, '#1a2030', .3); }
     return finish(s, { vig: .7 }); };
 

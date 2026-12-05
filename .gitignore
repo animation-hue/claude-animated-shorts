@@ -3,3 +3,5 @@ sample/out/
 horror/anim/chk/
 horror/anim/scene1.mp4
 horror/anim/audio/narr1.wav
+horror/anim/audio/*.wav
+horror/anim/audio/*.mp3
