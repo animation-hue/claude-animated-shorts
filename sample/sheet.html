@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#cfd8dc"><canvas id=c width=3000 height=1100></canvas>
+<script src="chars.js"></script><script>
+const c=document.getElementById('c'),x=c.getContext('2d');x.fillStyle='#d8dde0';x.fillRect(0,0,3000,1100);
+const names=['man','woman','kid','oldman','oldwoman'];
+const ex=['happy','smug','laugh','neutral','happy'];
+names.forEach((n,i)=>{const cv=document.createElement('canvas');cv.width=600;cv.height=1000;const cx=cv.getContext('2d');
+ CHARS.draw(cx,n,{expr:ex[i],talk:i==0?.5:0,armR:[0.5,0.7],armL:[0.15,0.1],legLen: i>=3?225:undefined},0);
+ x.drawImage(cv,i*600,50,600,1000);});
+</script>
