@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000">
+<script src="chars2.js"></script><script src="loc.js"></script><script>
+const l=new URLSearchParams(location.search).get('l')||'L01_ROOF_NIGHT';
+try{const cv=LOCS[l]();cv.id='c';document.body.appendChild(cv);}catch(e){console.log('ERR '+e.stack);}
+window.__ready=true;
+</script>

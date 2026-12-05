@@ -1,0 +1,36 @@
+<!doctype html><meta charset=utf8><body style="margin:0"><canvas id=c></canvas>
+<script src="chars2.js"></script><script>
+const q=new URLSearchParams(location.search).get('m')||'lineup';
+const c=document.getElementById('c'),x=c.getContext('2d');
+function card(spec,pose){const cv=document.createElement('canvas');cv.width=600;cv.height=1000;CHARS.draw(cv.getContext('2d'),spec,pose,0);return cv;}
+function bg(w,h){c.width=w;c.height=h;const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2a3350');g.addColorStop(1,'#141a30');x.fillStyle=g;x.fillRect(0,0,w,h);}
+function label(t,px,py,sz=34,col='#e8e4f0'){x.fillStyle=col;x.font=`bold ${sz}px sans-serif`;x.textAlign='center';x.fillText(t,px,py);}
+if(q==='lineup'){
+ bg(3200,1250);
+ const L=[['riya','Riya, 12'],['monu','Monu, 9'],['nani','Nani, ~70'],['champa','Champa (alive / kind)'],['champaGhost','Champa (ghost)'],['kamla','Young Kamla'],['kamlaGhost','Kamla (ghost, scene 8)']];
+ L.forEach(([n,t],i)=>{const cx=230+i*440;x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(cx,1130,150,26,0,0,6.3);x.fill();
+  const p={expr:n.includes('Ghost')?'neutral':'happy',float:n==='champaGhost'?60:0};
+  x.drawImage(card(n,p),cx-300*1.0*.95,1130-975*.95+ (n==='champaGhost'?0:0)+ 18,600*.95,1000*.95);
+  label(t,cx,1215,32);});
+ label('NANI KI CHHAT  -  CAST LINE-UP (relative heights)',1600,60,44,'#ffd98a');
+}else if(q==='expr'){
+ const rows=['riya','monu','nani'], cols=['neutral','happy','scared','scream','worry','talk','surprise'];
+ bg(cols.length*400+160,rows.length*620+90);
+ label(rows.join(' / ').toUpperCase()+'  -  EXPRESSIONS',(cols.length*400+160)/2,56,40,'#ffd98a');
+ rows.forEach((n,r)=>cols.forEach((e,k)=>{const cx=160+k*400+200,cy=r*620+110;x.drawImage(card(n,{expr:e,talk:e==='talk'?0.8:0,expr:e==='talk'?'neutral':e}),cx-200,cy,400,620*400/400*1.0*0.0+667);
+ if(r===0)label(e,cx,cy-8,26);}));
+}else if(q==='expr2'){
+ const rows=['champa','champaGhost','kamla','kamlaGhost'], cols=['neutral','happy','scared','scream','talk','smile'];
+ bg(cols.length*400+160,rows.length*620+90);
+ label('CHAMPA / KAMLA  -  EXPRESSIONS (ghost versions = black eyes, grey skin, floating)',(cols.length*400+160)/2,56,40,'#ffd98a');
+ rows.forEach((n,r)=>cols.forEach((e,k)=>{const cx=160+k*400+200,cy=r*620+110;x.drawImage(card(n,{expr:e==='talk'||e==='smile'?(e==='smile'?'happy':'neutral'):e,talk:e==='talk'?0.8:0,float:n.includes('Ghost')?50:0}),cx-200,cy,400,667);
+ if(r===0)label(e,cx,cy-8,26);}));
+}else if(q==='back'){
+ bg(1500,1100);
+ // back view on tank pose: seated, comb arm raised
+ const cv=card('champaGhost',{back:true,legLen:200,armR:[2.3,0.5],armL:[0.3,0.2],expr:'neutral'});x.drawImage(cv,100,60,600,1000);
+ const cv2=card('champaGhost',{expr:'scream',float:70,headTilt:0.2,armR:[2.2,-0.4],armL:[2.0,0.3]});x.drawImage(cv2,800,60,600,1000);
+ label('Back view (scene 1 / roof)',400,1085,28);label('Jump-scare pose (scream, floating)',1100,1085,28);
+}
+window.__ready=true;
+</script>
