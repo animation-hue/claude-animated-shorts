@@ -1,0 +1,59 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><script src="../chars2.js"></script><script src="../loc.js"></script><script>
+const W=1920,H=1080,FPS=30;
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;document.body.appendChild(cv);const c=cv.getContext('2d');
+const bg=LOCS.L01_ROOF_NIGHT({ghost:false});
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ss=(a,b,t)=>{const u=cl((t-a)/(b-a),0,1);return u*u*(3-2*u)},lerp=(a,b,u)=>a+(b-a)*u;
+const KEYS=[[0,[800,540,1.3]],[6,[1250,540,1.3]],[12,[1570,340,2.4]],[16,[1570,300,3.2]],[17,[960,540,1.0]],[20,[960,540,1.0]]];
+function cam(t){let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;const [t0,a]=KEYS[i],[t1,b]=KEYS[i+1];let u=cl((t-t0)/(t1-t0),0,1);
+ u=i==3?1-Math.pow(1-u,3):i==2?lerp(u,u*u*(3-2*u),.6):u*u*(3-2*u);if(i==0)u=ss(0,1,(t-t0)/(t1-t0));
+ return a.map((v,k)=>k==2?Math.exp(lerp(Math.log(v),Math.log(b[k]),u)):lerp(v,b[k],u));}
+// stars
+let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;const ST=[];for(let i=0;i<70;i++)ST.push([rn()*W,rn()*420,rn()*6,.6+rn()*1.4]);
+const MO=[];for(let i=0;i<40;i++)MO.push([rn()*W,rn()*H,rn()*6,10+rn()*20,.3+rn()*.7]);
+// grain tile
+const G=document.createElement('canvas');G.width=G.height=256;{const g=G.getContext('2d');const d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=rn()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);}
+const gcv=document.createElement('canvas');gcv.width=600;gcv.height=1000;const gc=gcv.getContext('2d');
+function ghost(t){gc.setTransform(1,0,0,1,0,0);gc.clearRect(0,0,600,1000);
+ const combT=t*2*Math.PI/2.2;
+ const pose={back:true,legLen:60,armR:[2.3+.35*Math.sin(combT),.5+.15*Math.sin(combT+1)],armL:[.3,.2],lean:.02*Math.sin(t*.9),headTilt:.03*Math.sin(t*.6),bob:3*Math.sin(t*1.1)};
+ CHARS.draw(gc,'champaGhost',pose,0);gc.globalCompositeOperation='source-atop';gc.fillStyle='#10183c';gc.globalAlpha=.3;gc.fillRect(0,0,600,1000);gc.globalAlpha=1;gc.globalCompositeOperation='source-over';return gcv;}
+const gh2=document.createElement('canvas');gh2.width=1200;gh2.height=2000;
+function render(f){const t=f/FPS;let [cx,cy,z]=cam(t);
+ // handheld shake (grows as we creep in)
+ const sh=1+Math.max(0,z-1.5)*.5;cx+=sh*(Math.sin(t*2.3)+.5*Math.sin(t*5.1+1))*1.2/z;cy+=sh*(Math.cos(t*1.9)+.5*Math.sin(t*4.3))*1.0/z;
+ const sw=W/z,sh2=H/z,sx=cx-sw/2,sy=cy-sh2/2;
+ c.setTransform(1,0,0,1,0,0);c.fillStyle='#02030a';c.fillRect(0,0,W,H);
+ // background (blurred as we push in)
+ const blur=Math.max(0,(z-1.9))*3.2;c.filter=blur>.3?`blur(${blur.toFixed(1)}px)`:'none';
+ // draw clipped to source rect with black outside
+ const dx0=Math.max(0,-sx),dy0=Math.max(0,-sy),sx0=Math.max(0,sx),sy0=Math.max(0,sy),sx1=Math.min(W,sx+sw),sy1=Math.min(H,sy+sh2);
+ c.drawImage(bg,sx0,sy0,sx1-sx0,sy1-sy0,(sx0-sx)*z,(sy0-sy)*z,(sx1-sx0)*z,(sy1-sy0)*z);c.filter='none';
+ // twinkling stars + motes in world space
+ for(const [x,y,p,r] of ST){const a=.25+.55*(.5+.5*Math.sin(t*(1.2+p*.3)+p*3));c.fillStyle=`rgba(220,230,255,${a})`;const X=(x-sx)*z,Y=(y-sy)*z;c.fillRect(X-r*z*.5,Y-r*z*.5,r*z,r*z);}
+ // washing sway hint: soft moving light streaks
+ for(const [x,y,p,s,a] of MO){const X=((x+t*s*3)%W-sx)*z,Y=((y-t*s*.5+H)%H-sy)*z;c.fillStyle=`rgba(180,200,240,${.10*a})`;c.beginPath();c.arc(X,Y,1.6*z,0,6.3);c.fill();}
+ // ghost
+ const g=ghost(t);const g2=gh2.getContext('2d');g2.clearRect(0,0,1200,2000);g2.drawImage(g,0,0,1200,2000);
+ // ghost: world (1570,388) scale .5 -> card 600x1000 at .5
+ const wx=1570,wy=388,sc=.5;c.save();c.translate((wx-sx)*z,(wy-sy)*z);c.scale(sc*z,sc*z);
+ c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(0,6,130,22,0,0,6.3);c.fill();
+ c.drawImage(gh2,-300,-975,600,1000);c.restore();
+ // ghost glow (pulses) over her
+ const gl=c.createRadialGradient((1570-sx)*z,(300-sy)*z,0,(1570-sx)*z,(300-sy)*z,260*z);const pu=.10+.05*Math.sin(t*1.4);gl.addColorStop(0,`rgba(120,230,210,${pu})`);gl.addColorStop(1,'rgba(120,230,210,0)');c.fillStyle=gl;c.fillRect(0,0,W,H);
+ // comb glint when scraping
+ const ph=(t%2.2)/2.2;if(ph>.35&&ph<.6){const a=Math.sin((ph-.35)/.25*Math.PI)*.8;const X=(1535-sx)*z,Y=(268-sy)*z;const gg=c.createRadialGradient(X,Y,0,X,Y,22*z);gg.addColorStop(0,`rgba(255,255,255,${a})`);gg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gg;c.fillRect(X-30*z,Y-30*z,60*z,60*z);}
+ // vignette tightens when close
+ const vv=.55+.25*ss(8,15,t)*(1-ss(15.8,16.6,t));const vg=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(3,3,12,0)');vg.addColorStop(1,`rgba(3,3,12,${vv})`);c.fillStyle=vg;c.fillRect(0,0,W,H);
+ // grain
+ c.globalAlpha=.07;c.globalCompositeOperation='overlay';const ox=Math.floor(rnd(f)*256),oy=Math.floor(rnd(f+99)*256);for(let x=-ox;x<W;x+=256)for(let y=-oy;y<H;y+=256)c.drawImage(G,x,y);c.globalCompositeOperation='source-over';c.globalAlpha=1;
+ // title card
+ const ta=ss(17.3,18.3,t),ts=1+.02*ss(17.3,20,t);
+ if(ta>0){c.save();c.globalAlpha=1;c.fillStyle=`rgba(2,3,10,${.45*ta})`;c.fillRect(0,0,W,H);c.translate(W/2,H/2);c.scale(ts,ts);c.textAlign='center';c.textBaseline='middle';
+  c.font='bold 190px FreeSerif, FreeSans, serif';c.shadowColor=`rgba(90,230,210,${.8*ta})`;c.shadowBlur=40;c.fillStyle=`rgba(236,240,232,${ta})`;c.fillText('नानी की छत',0,0);
+  c.shadowBlur=0;c.font='38px FreeSerif, serif';c.fillStyle=`rgba(190,200,220,${.8*ss(18,18.8,t)})`;c.fillText('अमावस की रात',0,130);c.restore();}
+ // fade from / to black
+ const k=Math.max(1-ss(0,1.5,t),ss(19.3,20,t));if(k>0){c.fillStyle=`rgba(0,0,0,${k})`;c.fillRect(0,0,W,H);}
+}
+function rnd(x){const s=Math.sin(x*12.9898)*43758.5453;return s-Math.floor(s);}
+window.renderFrame=render;window.__ready=true;
+</script>
