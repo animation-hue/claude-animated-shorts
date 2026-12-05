@@ -114,33 +114,44 @@
     person(c, 'monu', { expr: 'laugh', armR: [1.1, 0.4], walk: 3, stride: 40, lean: .1 }, 1520, 960, 0.78, '#e07a4a', .2, true);
     return finish(s, { vig: .5, vcol: '30,10,30' }); };
 
-  // ---------- L03 BEDROOM MIDNIGHT ----------
+
+  // top-down helpers: person lying on back seen from above (head on the left)
+  function lying(c, name, pose, x, y, scale, tint, tintA) {
+    const cv = mk(600, 1000), cc = cv.getContext('2d'); CHARS.draw(cc, name, Object.assign({ legLen: 120 }, pose), 0);
+    if (tint) { cc.globalCompositeOperation = 'source-atop'; cc.fillStyle = tint; cc.globalAlpha = tintA; cc.fillRect(0, 0, 600, 1000); }
+    c.save(); c.translate(x, y); c.rotate(-Math.PI / 2); c.scale(scale, scale); c.drawImage(cv, -300, -530); c.restore(); }
+  function topBed(c, x, y, w, h, sheet, blanketCol, net) {
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x + 14, y + 18, w, h);
+    rect(c, x, y, w, h, '#5a3a22', INK, 4); rect(c, x + 14, y + 14, w - 28, h - 28, sheet, INK, 3);
+    strokes(c, x + 14, y + 14, w - 28, h - 28, 60, ['#ffffff', '#8a8a9a'], 90, 0.05, .08);
+    rect(c, x + 30, y + 40, 170, h - 80, '#f2ead8', INK, 3); // pillow
+    return (cc) => {}; }
+  function blanket(c, x, y, w, h, col) { rect(c, x, y, w, h, col, INK, 4); strokes(c, x, y, w, h, 40, ['#ffffff', '#000000'], 70, 0.05, .12); rect(c, x, y, 26, h, 'rgba(255,255,255,.18)'); }
+  function topFloor(c, c1, c2) { c.fillStyle = lg(c, 0, 0, 0, H, [[0, c1], [1, c2]]); c.fillRect(0, 0, W, H); for (let i = 0; i < 12; i++) { c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 100 + i * 82, W, 3); } strokes(c, 0, 90, W, 990, 500, ['#ffffff', '#000'], 140, 0.0, .05);
+    for (let i = 0; i < 24; i++) rect(c, 100 + (i * 197) % 1800, 100 + Math.floor(i / 6) * 82, 2, 82, 'rgba(0,0,0,.15)'); }
+
+  // ---------- L03 BEDROOM MIDNIGHT (top-down camera) ----------
   L.L03_BEDROOM_MIDNIGHT = () => { seed = 33; const s = mk(), c = s.getContext('2d');
-    c.fillStyle = lg(c, 0, 0, 0, 760, [[0, '#16253a'], [1, '#2a4558']]); c.fillRect(0, 0, W, 780); strokes(c, 0, 0, W, 780, 160, ['#3a5f72', '#0e1828'], 160, 0.0, .07);
-    rect(c, 0, 520, W, 260, '#1e3446'); rect(c, 0, 510, W, 14, '#8a7a62', INK, 2); // dado
-    c.fillStyle = lg(c, 0, 780, 0, H, [[0, '#5a2e2a'], [1, '#2a1416']]); c.fillRect(0, 780, W, 300); strokes(c, 0, 780, W, 300, 200, ['#7a463a', '#1a0c0e'], 140, 0.03, .1);
-    // window with grill (cold faint light)
-    rect(c, 140, 170, 300, 380, '#06080f', INK, 5); c.fillStyle = lg(c, 0, 180, 0, 540, [[0, '#0b1426'], [1, '#18305a']]); c.fillRect(150, 180, 280, 360); stars(c, 0, 0);
-    c.fillStyle = '#04060c'; c.beginPath(); c.moveTo(150, 540); c.quadraticCurveTo(240, 330, 330, 260); c.lineTo(430, 250); c.lineTo(430, 540); c.fill(); for (let k = 0; k < 6; k++) rect(c, 168 + k * 50, 170, 7, 380, '#2a2e3e', INK, 1.5);
-    glow(c, 290, 500, 480, 'rgba(70,110,190,.2)');
-    // almirah + trunk + clock + photo
-    rect(c, 1560, 250, 280, 540, '#4a2a1c', INK, 4); rect(c, 1572, 262, 124, 516, '#5c3624', INK, 2); rect(c, 1704, 262, 124, 516, '#5c3624', INK, 2); c.fillStyle = '#d8b25a'; c.beginPath(); c.arc(1692, 520, 8, 0, 6.3); c.arc(1708, 520, 8, 0, 6.3); c.fill();
-    rect(c, 1320, 700, 200, 90, '#3a3a52', INK, 3); rect(c, 1316, 690, 208, 20, '#5a5a74', INK, 3); for (let k = 0; k < 4; k++) rect(c, 1330 + k * 50, 712, 6, 72, '#b0a070');
-    c.fillStyle = '#e8e0cc'; c.beginPath(); c.arc(1000, 250, 92, 0, 6.3); c.fill(); c.strokeStyle = '#2a1a12'; c.lineWidth = 10; c.stroke(); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; c.strokeStyle = INK; c.lineWidth = k % 3 ? 3 : 6; c.beginPath(); c.moveTo(1000 + Math.sin(a) * 70, 250 - Math.cos(a) * 70); c.lineTo(1000 + Math.sin(a) * 82, 250 - Math.cos(a) * 82); c.stroke(); }
-    c.strokeStyle = INK; c.lineWidth = 7; c.beginPath(); c.moveTo(1000, 250); c.lineTo(1000, 178); c.stroke(); c.lineWidth = 9; c.beginPath(); c.moveTo(1000, 250); c.lineTo(1000, 196); c.stroke(); c.fillStyle = '#c0392b'; c.beginPath(); c.arc(1000, 250, 7, 0, 6.3); c.fill();
-    rect(c, 640, 190, 150, 190, '#3a2418', INK, 3); rect(c, 654, 204, 122, 162, '#cfc2a0'); c.fillStyle = '#6a5a48'; for (const px of [690, 740]) { c.beginPath(); c.arc(px, 262, 17, 0, 6.3); c.fill(); rect(c, px - 22, 282, 44, 70, '#7a6a58'); } // old photo of two girls
-    // cots with mosquito nets + kids
-    for (const [bx, w] of [[380, 520], [1000, 520]]) { rect(c, bx, 640, w, 40, '#5a3a22', INK, 3); for (const lx of [bx + 14, bx + w - 34]) rect(c, lx, 680, 20, 110, '#3c2616', INK, 2); rect(c, bx + 6, 590, w - 12, 60, '#c8bfa8', INK, 3); }
-    { const cv = mk(600, 1000), cc = cv.getContext('2d'); CHARS.draw(cc, 'riya', { expr: 'worry', look: 0.6, legLen: 60 }, 0); c.save(); c.translate(660, 560); c.rotate(-Math.PI / 2); c.scale(.42, .42); c.drawImage(cv, -300, -520); c.restore(); }
-    // blankets over lower bodies
-    const bl = (x, y, w, h, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x, y + h); c.quadraticCurveTo(x + 4, y, x + 70, y - 8); c.lineTo(x + w, y - 8); c.lineTo(x + w, y + h); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); };
-    c.save(); c.beginPath(); c.rect(380, 430, 540, 230); c.clip(); c.restore();
-    bl(380, 560, 520, 100, '#7a3a42'); bl(1000, 570, 520, 90, '#3a5a7a');
-    c.save(); c.globalAlpha = 0.22; for (const bx of [380, 1000]) { poly(c, [[bx - 10, 350], [bx + 540, 350], [bx + 560, 690], [bx - 30, 690]], 'rgba(220,225,235,.55)'); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; for (let k = 0; k < 12; k++) { c.beginPath(); c.moveTo(bx + k * 46, 350); c.lineTo(bx + k * 46 + 12, 690); c.stroke(); } } c.restore();
-    // lantern pool of light
-    rect(c, 1230, 745, 70, 40, '#3a2a22', INK, 2); rect(c, 1248, 715, 34, 34, '#ffcf7a', INK, 3); glow(c, 1265, 735, 380, 'rgba(255,170,70,.55)');
-    // ceiling shadows
-    c.fillStyle = 'rgba(0,0,10,.28)'; for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(700 + k * 240, 70 + (k % 2) * 40, 160, 60, 0.2 * k, 0, 6.3); c.fill(); }
+    topFloor(c, '#4a2a2c', '#26141a');
+    // top wall strip with clock at 12 + old photo
+    rect(c, 0, 0, W, 96, '#1e3446'); rect(c, 0, 90, W, 14, '#8a7a62', INK, 2);
+    c.fillStyle = '#e8e0cc'; c.beginPath(); c.arc(960, 48, 38, 0, 6.3); c.fill(); c.strokeStyle = '#2a1a12'; c.lineWidth = 6; c.stroke(); c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(960, 48); c.lineTo(960, 18); c.stroke(); c.lineWidth = 5; c.beginPath(); c.moveTo(960, 48); c.lineTo(960, 24); c.stroke();
+    rect(c, 700, 14, 70, 70, '#3a2418', INK, 3); rect(c, 708, 22, 54, 54, '#cfc2a0');
+    // window moonlight with grill shadow falling on floor (right)
+    c.save(); c.globalAlpha = .5; poly(c, [[1480, 100], [1880, 100], [1960, 620], [1560, 620]], 'rgba(90,130,210,.35)'); c.fillStyle = 'rgba(10,20,50,.55)'; for (let k = 0; k < 6; k++) poly(c, [[1500 + k * 66, 100], [1510 + k * 66, 100], [1580 + k * 66, 620], [1570 + k * 66, 620]], 'rgba(10,20,50,.55)'); c.restore();
+    // beds
+    topBed(c, 120, 160, 1100, 400, '#c9bfa8', '#7a3a42'); topBed(c, 120, 640, 1100, 360, '#c9bfa8', '#3a5a7a');
+    lying(c, 'riya', { expr: 'worry', look: 0.5, lookY: -0.6, armL: [0.25, 0.2], armR: [0.25, 0.2] }, 235, 360, 0.85, '#16253a', .15);
+    blanket(c, 400, 180, 800, 360, '#7a3a42');
+    lying(c, 'monu', { expr: 'happy', blink: 1, armL: [0.25, 0.2], armR: [0.25, 0.2] }, 235, 820, 0.82, '#16253a', .15);
+    blanket(c, 380, 660, 820, 320, '#3a5a7a');
+    // mosquito net corners (translucent) over beds
+    c.save(); c.globalAlpha = .13; rect(c, 100, 140, 1140, 440, '#dfe6f0'); rect(c, 100, 620, 1140, 400, '#dfe6f0'); c.restore();
+    // lantern pool on floor, trunk, slippers, almirah top
+    rect(c, 1320, 700, 200, 120, '#3a3a52', INK, 3); for (let k = 0; k < 4; k++) rect(c, 1332 + k * 50, 700, 6, 120, '#b0a070'); rect(c, 1560, 680, 300, 340, '#5c3624', INK, 4); rect(c, 1572, 692, 276, 316, '#4a2a1c', INK, 2);
+    rect(c, 1300, 900, 60, 28, '#c85060', INK, 2); rect(c, 1380, 900, 60, 28, '#c85060', INK, 2);
+    rect(c, 1290, 440, 70, 70, '#3a2a22', INK, 3); rect(c, 1306, 456, 38, 38, '#ffcf7a', INK, 3); glow(c, 1325, 475, 420, 'rgba(255,170,70,.55)');
+    c.fillStyle = 'rgba(0,0,10,.25)'; c.fillRect(0, 0, W, H);
     return finish(s, { vig: .7 }); };
 
   // ---------- L04 STAIRWELL + DOOR ----------
@@ -182,25 +193,28 @@
     person(c, 'nani', { expr: 'happy', back: true, armR: [0.6, 0.2] }, 760, 1040, 0.7, '#1a1420', .18);
     return finish(s, { vig: .5, vcol: '30,16,6' }); };
 
-  // ---------- L08 MORNING ROOM + WINDOW ----------
+  // ---------- L08 MORNING ROOM (top-down camera) ----------
   L.L08_MORNING_ROOM = () => { seed = 66; const s = mk(), c = s.getContext('2d');
-    c.fillStyle = lg(c, 0, 0, 0, 780, [[0, '#e8d2a8'], [1, '#d9b98a']]); c.fillRect(0, 0, W, 800); strokes(c, 0, 0, W, 800, 160, ['#fff0c8', '#b08a5a'], 160, 0.0, .07);
-    rect(c, 0, 520, W, 280, '#b78f64'); rect(c, 0, 510, W, 12, '#8a6a44', INK, 2); c.fillStyle = lg(c, 0, 800, 0, H, [[0, '#9a5a40'], [1, '#6a3a2c']]); c.fillRect(0, 800, W, 280);
-    // window with view of the roof + tank
-    rect(c, 1180, 150, 560, 480, '#4a2e1c', INK, 5); c.save(); c.beginPath(); c.rect(1198, 168, 524, 444); c.clip();
-    c.fillStyle = lg(c, 0, 168, 0, 612, [[0, '#8fcdf0'], [1, '#fdecc4']]); c.fillRect(1198, 168, 524, 444); c.fillStyle = '#d8c9b0'; c.fillRect(1198, 480, 524, 140); c.fillStyle = '#7a8aa0'; c.fillRect(1198, 470, 524, 14);
-    c.fillStyle = '#2a2f44'; c.beginPath(); c.ellipse(1480, 420, 80, 18, 0, 0, 6.3); c.fill(); c.fillRect(1400, 420, 160, 60); c.beginPath(); c.ellipse(1480, 480, 80, 14, 0, 0, 6.3); c.fill();
-    person(c, 'kamlaGhost', { expr: 'neutral', legLen: 120 }, 1440, 440, 0.2, null); person(c, 'champaGhost', { expr: 'smile', legLen: 120 }, 1520, 440, 0.2, null);
-    c.restore(); rect(c, 1448, 168, 12, 444, '#4a2e1c', INK, 2); rect(c, 1198, 380, 524, 12, '#4a2e1c', INK, 2);
-    // light shafts
-    c.save(); c.globalCompositeOperation = 'lighter'; for (let k = 0; k < 4; k++) { poly(c, [[1220 + k * 120, 200], [1300 + k * 120, 200], [520 + k * 120, 1000], [260 + k * 120, 1000]], 'rgba(255,236,170,.10)'); } c.restore();
-    // bed with Nani sleeping, peaceful
-    rect(c, 140, 640, 900, 60, '#5a3a22', INK, 3); for (const lx of [160, 980]) rect(c, lx, 700, 26, 130, '#3c2616', INK, 2); rect(c, 150, 590, 880, 60, '#efe6d2', INK, 3);
-    rect(c, 170, 520, 240, 90, '#fff6e6', INK, 3); poly(c, [[420, 650], [1020, 650], [1020, 575], [440, 560]], '#9c2f3c', INK, 3); strokes(c, 440, 580, 580, 60, 40, ['#c85060', '#6a1a28'], 60, 0.1, .15);
-    { const cv = mk(600, 1000), cc = cv.getContext('2d'); CHARS.draw(cc, 'nani', { expr: 'happy', blink: 1, legLen: 60 }, 0); c.save(); c.translate(300, 560); c.rotate(-Math.PI / 2); c.scale(.4, .4); c.drawImage(cv, -300, -520); c.restore(); }
-    glow(c, 300, 520, 300, 'rgba(255,230,160,.3)');
-    person(c, 'monu', { expr: 'scared', look: 1, headTilt: 0.04, armL: [0.1, 0.1] }, 1300, 1040, 0.85, '#e8c898', .12, true);
+    topFloor(c, '#d9b98a', '#b58a5e');
+    // top wall with window: view of roof tank and two ghost girls
+    rect(c, 0, 0, W, 110, '#c9a574'); rect(c, 0, 104, W, 12, '#8a6a44', INK, 2);
+    rect(c, 1180, 8, 600, 100, '#4a2e1c', INK, 5); c.save(); c.beginPath(); c.rect(1192, 18, 576, 80); c.clip(); c.fillStyle = lg(c, 0, 18, 0, 98, [[0, '#8fcdf0'], [1, '#fdecc4']]); c.fillRect(1192, 18, 576, 80);
+    c.fillStyle = '#2a2f44'; c.beginPath(); c.ellipse(1480, 62, 70, 14, 0, 0, 6.3); c.fill(); c.fillRect(1410, 62, 140, 36);
+    c.restore(); rect(c, 1478, 18, 8, 80, '#4a2e1c', INK, 2);
+    // light shafts from the window across the floor
+    c.save(); c.globalCompositeOperation = 'lighter'; for (let k = 0; k < 4; k++) poly(c, [[1200 + k * 150, 116], [1300 + k * 150, 116], [760 + k * 150, 1000], [560 + k * 150, 1000]], 'rgba(255,236,170,.12)'); c.restore();
+    // Nani's bed (left, big) and Monu's cot
+    topBed(c, 90, 190, 1160, 440, '#efe6d2', '#9c2f3c');
+    lying(c, 'nani', { expr: 'happy', blink: 1, armL: [0.25, 0.1], armR: [0.25, 0.1] }, 230, 410, 0.9, '#e8c898', .1);
+    blanket(c, 400, 215, 820, 390, '#9c2f3c');
+    topBed(c, 90, 700, 900, 300, '#c9d6e6', '#3a5a7a');
+    lying(c, 'monu', { expr: 'scared', look: 1, lookY: -1, armL: [0.25, 0.2], armR: [1.9, 0.1] }, 220, 855, 0.8, '#e8c898', .1);
+    blanket(c, 380, 722, 590, 256, '#3a5a7a');
+    // props: slippers, water glass, morning sun patch
+    rect(c, 1090, 700, 50, 24, '#c85060', INK, 2); rect(c, 1150, 700, 50, 24, '#c85060', INK, 2); E2(c, 1360, 330);
+    glow(c, 640, 420, 700, 'rgba(255,236,170,.18)');
     return finish(s, { vig: .4, vcol: '60,30,10' }); };
+  function E2(c, x, y) { c.beginPath(); c.arc(x, y, 34, 0, 6.3); c.fillStyle = '#c8d8e8'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); c.beginPath(); c.arc(x, y, 22, 0, 6.3); c.fillStyle = 'rgba(120,170,220,.7)'; c.fill(); }
 
   G.LOCS = L;
 })(window);
