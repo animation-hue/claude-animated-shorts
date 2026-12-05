@@ -20,7 +20,7 @@ import { Pool, Actor, Fx, person, blob, prepare, SU } from "./cast";
 import { AMIT_PJ, AMIT_COPY, SHADOWMAN, COP1, COP2 } from "./toon";
 
 
-export type Cast = { who: string; x: number; z: number; s?: number; expr: string; facing?: -1 | 0 | 1; mode?: "stand" | "sit" | "lie"; y?: number; back?: boolean; talk?: string | null; lid?: number; ht?: number };
+export type Cast = { who: string; x: number; z: number; s?: number; expr: string; facing?: -1 | 0 | 1; mode?: "stand" | "sit" | "lie"; y?: number; back?: boolean; talk?: string | null; lid?: number; ht?: number; walk?: boolean; ph?: number; arms?: number };
 export type SetN = "bed" | "liv" | "kit" | "ext";
 export type Mood = "moon" | "warm" | "dim" | "day" | "dark";
 export type View = { id: string; set: SetN; mood: Mood; pos: [number, number, number]; look: [number, number, number]; fov: number; dof: number; focus?: [number, number, number]; ceiling?: boolean; south?: boolean; hand?: boolean; moon?: boolean; moonPos?: [number, number, number]; bat?: [number, number, number, number]; jeep?: boolean; lit?: number[]; cast?: Cast[]; roll?: number };
@@ -136,7 +136,7 @@ export const ShotScene: React.FC<{ view: View; ex?: Extra }> = ({ view, ex = {} 
   prepare(ci); const places = [], fxp = [], tmp = { places, fx: fxp };
   (view.cast ?? []).forEach((c) => {
     const w = WHO[c.who], sp = c.who === "shadow" ? "hollow" : c.expr, lie = c.mode === "lie";
-    const p = person(ci, w, c.x, c.y ?? 0, c.z, { side: false, mirror: false }, { mode: c.mode === "sit" ? "sit" : "stand", expr: sp, blink: c.lid ?? 0, facing: c.facing ?? 0, back: c.back, headTilt: c.ht ?? (c.who === "copy" ? 0.12 : 0), talk: (c.talk as any) ?? null }, {}, c.s ?? 0.85) as any;
+    const p = person(ci, w, c.x, c.y ?? 0, c.z, { side: false, mirror: false }, { mode: c.mode === "sit" ? "sit" : c.walk ? "stroll" : "stand", phase: c.walk ? Math.round((c.ph ?? 0) * 12) / 12 : 0, armsUp: c.arms ?? 0, lift: c.walk ? 1 : 0, expr: sp, blink: c.lid ?? 0, facing: c.facing ?? 0, back: c.back, headTilt: c.ht ?? (c.who === "copy" ? 0.12 : 0), talk: (c.talk as any) ?? null }, {}, c.s ?? 0.85) as any;
     p.lie = lie; places.push(p); if (!lie) blob(tmp, c.x, c.y ?? 0, c.z, c.s ?? 0.85, 0.9);
   });
   const used = [];
