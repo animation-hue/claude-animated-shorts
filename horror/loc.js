@@ -60,8 +60,9 @@
       c.beginPath(); c.moveTo(px, topY); c.lineTo(px + 130, topY + 4); c.lineTo(px + 130 + sw, topY + len); for (let k = 0; k <= 6; k++) c.lineTo(px + 130 + sw - k * 22, topY + len + (k % 2 ? 14 : -4)); c.lineTo(px + sw, topY + len); c.closePath(); c.fillStyle = col; c.globalAlpha = .62; c.fill(); c.globalAlpha = 1; c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke();
       strokes(c, px, topY, 130, len, 18, ['#ffffff', '#202040'], 50, 1.5, .1); });
   }
-  L.L01_ROOF_NIGHT = () => { seed = 5; const s = mk(), c = s.getContext('2d'); roofBase(c); mumty(c); tank(c, 1380, 330); washing(c, 0.2);
-    person(c, 'champaGhost', { back: true, legLen: 60, armR: [2.3, 0.5], armL: [0.3, 0.2] }, 1570, 388, 0.5, '#10183c', .3);
+  L.L01_ROOF_NIGHT = (o = {}) => { seed = 5; const s = mk(), c = s.getContext('2d'); roofBase(c); mumty(c); tank(c, 1380, 330); washing(c, 0.2);
+    if (o.ghost !== false) person(c, 'champaGhost', { back: true, legLen: 60, armR: [2.3, 0.5], armL: [0.3, 0.2] }, 1570, 388, 0.5, '#10183c', .3);
+    (o.people || []).forEach(p => person(c, ...p));
     // comb glint + ghost glow
     glow(c, 1570, 300, 260, 'rgba(120,230,210,.12)'); glow(c, 1300, 800, 700, 'rgba(60,90,170,.10)');
     c.fillStyle = lg(c, 0, 640, 0, 760, [[0, 'rgba(120,140,200,0)'], [1, 'rgba(120,140,200,.16)']]); c.fillRect(0, 640, W, 120);
@@ -84,7 +85,7 @@
         cc.globalCompositeOperation = 'color'; cc.fillStyle = 'rgba(150,105,55,.95)'; cc.fillRect(0, 0, W, H); cc.globalCompositeOperation = 'source-over'; } }); };
 
   // ---------- L02 HOUSE EVENING ----------
-  L.L02_HOUSE_EVENING = () => { seed = 21; const s = mk(), c = s.getContext('2d');
+  L.L02_HOUSE_EVENING = (o = {}) => { seed = 21; const s = mk(), c = s.getContext('2d');
     c.fillStyle = lg(c, 0, 0, 0, 700, [[0, '#3b2a5c'], [0.45, '#b4577a'], [0.8, '#f08a55'], [1, '#f6bf72']]); c.fillRect(0, 0, W, 760); glow(c, 1500, 620, 520, 'rgba(255,210,130,.75)'); c.fillStyle = '#ffe9b0'; c.beginPath(); c.arc(1500, 620, 56, 0, 6.3); c.fill();
     for (let i = 0; i < 6; i++) { c.fillStyle = `rgba(255,220,220,${.2})`; c.beginPath(); c.ellipse(200 + i * 330, 160 + (i % 3) * 70, 190, 22, 0, 0, 6.3); c.fill(); }
     for (let i = 0; i < 7; i++) { const bx = 300 + i * 190, by = 130 + (i % 3) * 40; c.strokeStyle = '#2a1c33'; c.lineWidth = 3; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + 10, by - 12, bx + 22, by); c.quadraticCurveTo(bx + 34, by - 12, bx + 44, by); c.stroke(); }
@@ -109,9 +110,9 @@
     // neem tree
     c.fillStyle = '#4a2f28'; c.beginPath(); c.moveTo(1660, 800); c.quadraticCurveTo(1680, 560, 1700, 420); c.lineTo(1730, 440); c.quadraticCurveTo(1730, 600, 1760, 800); c.fill(); for (let k = 0; k < 14; k++) { c.fillStyle = `rgba(${40 + rnd() * 30},${80 + rnd() * 40},${50},.95)`; c.beginPath(); c.ellipse(1700 + (rnd() - .5) * 280, 380 + (rnd() - .5) * 200, 80 + rnd() * 50, 60 + rnd() * 30, 0, 0, 6.3); c.fill(); }
     glow(c, 895, 800, 360, 'rgba(255,190,100,.3)');
-    person(c, 'nani', { expr: 'happy', armR: [0.5, -0.6], armL: [0.2, 0.2], legLen: 40 }, 895, 790, 0.62, '#f0a050', .18);
-    person(c, 'riya', { expr: 'happy', armL: [1.3, 0.5], walk: 1, stride: 40, lean: .1 }, 1330, 940, 0.78, '#e07a4a', .2, true);
-    person(c, 'monu', { expr: 'laugh', armR: [1.1, 0.4], walk: 3, stride: 40, lean: .1 }, 1520, 960, 0.78, '#e07a4a', .2, true);
+    if (o.nani !== false) person(c, 'nani', { expr: 'happy', armR: [0.5, -0.6], armL: [0.2, 0.2], legLen: 40 }, 895, 790, 0.62, '#f0a050', .18);
+    if (o.kids !== false) person(c, 'riya', { expr: 'happy', armL: [1.3, 0.5], walk: 1, stride: 40, lean: .1 }, 1330, 940, 0.78, '#e07a4a', .2, true);
+    if (o.kids !== false) person(c, 'monu', { expr: 'laugh', armR: [1.1, 0.4], walk: 3, stride: 40, lean: .1 }, 1520, 960, 0.78, '#e07a4a', .2, true);
     return finish(s, { vig: .5, vcol: '30,10,30' }); };
 
 
@@ -179,8 +180,8 @@
     c.fillStyle = 'rgba(0,0,12,.5)'; c.fillRect(0, 0, W, H);
     if (!o.dead) { /* re-lighten near diya */ glow(c, 960, 640, 520, 'rgba(255,160,60,.35)', 1, 'screen'); } else { glow(c, 960, 500, 700, 'rgba(70,90,150,.18)'); }
   }
-  L.L04_STAIRS_DOOR = () => { seed = 44; const s = mk(), c = s.getContext('2d'); stairs(c, {});
-    person(c, 'riya', { expr: 'scared', armR: [0.4, 0.3], look: .3 }, 760, 1010, 0.62, '#1a2030', .3); person(c, 'monu', { expr: 'scared', armL: [1.4, 0.5], armR: [1.3, 0.4] }, 1010, 1040, 0.62, '#1a2030', .3);
+  L.L04_STAIRS_DOOR = (o = {}) => { seed = 44; const s = mk(), c = s.getContext('2d'); stairs(c, { dead: o.dead });
+    if (o.people) o.people.forEach(p => person(c, ...p)); else { person(c, 'riya', { expr: 'scared', armR: [0.4, 0.3], look: .3 }, 760, 1010, 0.62, '#1a2030', .3); person(c, 'monu', { expr: 'scared', armL: [1.4, 0.5], armR: [1.3, 0.4] }, 1010, 1040, 0.62, '#1a2030', .3); }
     return finish(s, { vig: .7 }); };
 
   // ---------- L07 LIGHT BEYOND THE DOOR ----------
