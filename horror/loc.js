@@ -132,7 +132,7 @@
     for (let i = 0; i < 24; i++) rect(c, 100 + (i * 197) % 1800, 100 + Math.floor(i / 6) * 82, 2, 82, 'rgba(0,0,0,.15)'); }
 
   // ---------- L03 BEDROOM MIDNIGHT (top-down camera) ----------
-  L.L03_BEDROOM_MIDNIGHT = () => { seed = 33; const s = mk(), c = s.getContext('2d');
+  L.L03_BEDROOM_MIDNIGHT = (o = {}) => { seed = 33; const s = mk(), c = s.getContext('2d');
     topFloor(c, '#4a2a2c', '#26141a');
     // top wall strip with clock at 12 + old photo
     rect(c, 0, 0, W, 96, '#1e3446'); rect(c, 0, 90, W, 14, '#8a7a62', INK, 2);
@@ -142,10 +142,15 @@
     c.save(); c.globalAlpha = .5; poly(c, [[1480, 100], [1880, 100], [1960, 620], [1560, 620]], 'rgba(90,130,210,.35)'); c.fillStyle = 'rgba(10,20,50,.55)'; for (let k = 0; k < 6; k++) poly(c, [[1500 + k * 66, 100], [1510 + k * 66, 100], [1580 + k * 66, 620], [1570 + k * 66, 620]], 'rgba(10,20,50,.55)'); c.restore();
     // beds
     topBed(c, 120, 160, 1100, 400, '#c9bfa8', '#7a3a42'); topBed(c, 120, 640, 1100, 360, '#c9bfa8', '#3a5a7a');
+    if (!o.layers) {
     lying(c, 'riya', { expr: 'worry', look: 0.5, lookY: -0.6, armL: [0.25, 0.2], armR: [0.25, 0.2] }, 235, 360, 0.85, '#16253a', .15);
     blanket(c, 400, 180, 800, 360, '#7a3a42');
     lying(c, 'monu', { expr: 'happy', blink: 1, armL: [0.25, 0.2], armR: [0.25, 0.2] }, 235, 820, 0.82, '#16253a', .15);
     blanket(c, 380, 660, 820, 320, '#3a5a7a');
+    }
+    if (o.layer === 'blanketR') { const t = mk(), tc = t.getContext('2d'); blanket(tc, 400, 180, 800, 360, '#7a3a42'); return t; }
+    if (o.layer === 'blanketM') { const t = mk(), tc = t.getContext('2d'); blanket(tc, 380, 660, 820, 320, '#3a5a7a'); return t; }
+    if (o.layers) { c.fillStyle = 'rgba(0,0,10,.25)'; c.fillRect(0, 0, W, H); return s; }
     // mosquito net corners (translucent) over beds
     c.save(); c.globalAlpha = .13; rect(c, 100, 140, 1140, 440, '#dfe6f0'); rect(c, 100, 620, 1140, 400, '#dfe6f0'); c.restore();
     // lantern pool on floor, trunk, slippers, almirah top
