@@ -16,16 +16,15 @@ for k,s in L.items():
     v=rd(k); put(voice,v/(np.abs(v).max()+1e-6)*.85,s)
 # stairwell room tone + faint wind through the door
 amb=hp(lp(rng.standard_normal(n),300),40)*(.4+.6*np.abs(np.sin(2*np.pi*.08*t)))*.18*sm(0,1,t)
-# tumble: thuds/scrapes 0.4-2.3
-tb=np.zeros(n)
-for s_,g in [(.5,.5),(.75,.6),(1.0,.5),(1.25,.7),(1.5,.6),(1.8,.8),(2.0,.7),(2.2,.6)]:
-    Lh=int(.25*sr); tt=np.arange(Lh)/sr; put(tb,(np.sin(2*np.pi*(90-60*tt)*tt)*np.exp(-tt/.07)+lp(rng.standard_normal(Lh),700)*np.exp(-tt/.03)*.8)*g,s_)
-# crash + lantern clink 2.3
-Lh=int(.6*sr); tt=np.arange(Lh)/sr
-put(tb,(np.sin(2*np.pi*70*tt)*np.exp(-tt/.12)+lp(rng.standard_normal(Lh),1500)*np.exp(-tt/.05)*.8)*.9,2.3)
-cl=np.zeros(n)
-for f0,a in((2200,.3),(3100,.2),(4100,.12)):
-    Lh=int(1.2*sr); tt=np.arange(Lh)/sr; put(cl,np.sin(2*np.pi*f0*tt)*np.exp(-tt/.22)*a,2.32)
+# door bang open + running footsteps down stairs 0.3-2.9
+tb=np.zeros(n); cl=np.zeros(n)
+Lh=int(.7*sr); tt=np.arange(Lh)/sr
+put(tb,(np.sin(2*np.pi*80*tt)*np.exp(-tt/.12)+lp(rng.standard_normal(Lh),1200)*np.exp(-tt/.05)*.8)*.8,.25)
+for k,s_ in enumerate(np.arange(.5,2.95,.17)):
+    Lh=int(.1*sr); tt=np.arange(Lh)/sr; g=(.3+.6*sm(.5,2.4,s_))*(1 if k%2 else .85)
+    put(tb,(lp(rng.standard_normal(Lh),900)*np.exp(-tt/.025)+np.sin(2*np.pi*110*tt)*np.exp(-tt/.04)*.5)*g,s_)
+for f0,a in((2200,.25),(3100,.16),(4100,.1)):
+    Lh=int(1.2*sr); tt=np.arange(Lh)/sr; put(cl,np.sin(2*np.pi*f0*tt)*np.exp(-tt/.22)*a,2.75)
 # heavy breathing 3.5-12.3 (two kids), pulses ~ every 1.1s
 br=np.zeros(n)
 for s_ in np.arange(3.6,12.2,1.15):

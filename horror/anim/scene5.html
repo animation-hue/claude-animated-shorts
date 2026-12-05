@@ -33,17 +33,39 @@ function glowAdd(x,y,r,col,a){const g=c.createRadialGradient(X(x),Y(y),0,X(x),Y(
 function lantern(x,y,sw,t,sc){c.save();c.translate(X(x),Y(y));c.rotate(sw);c.scale(Z*sc,Z*sc);c.strokeStyle='#2a1a14';c.lineWidth=3;c.beginPath();c.arc(0,-14,16,Math.PI,0);c.stroke();
  c.fillStyle='#3a2a1e';c.fillRect(-18,-2,36,8);c.fillStyle='#ffd98a';c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.roundRect(-16,6,32,46,5);c.fill();c.stroke();
  const fl=1+.1*Math.sin(t*17);c.fillStyle='#fff3c0';c.beginPath();c.ellipse(0,32,6*fl,13*fl,0,0,6.3);c.fill();c.fillStyle='#3a2a1e';c.fillRect(-18,50,36,7);c.restore();}
+function doorOpen(t){
+ const g=c.createLinearGradient(0,Y(286),0,Y(690));g.addColorStop(0,'#16224a');g.addColorStop(1,'#0a0f22');c.fillStyle=g;c.fillRect(X(796),Y(286),328*Z,404*Z);
+ c.fillStyle='rgba(210,225,255,.8)';for(let i=0;i<9;i++){const sx=796+((i*97)%320),sy=292+((i*53)%120);c.fillRect(X(sx),Y(sy),2.2*Z,2.2*Z);}
+ const xe=830;c.beginPath();c.moveTo(X(796),Y(286));c.lineTo(X(xe),Y(318));c.lineTo(X(xe),Y(660));c.lineTo(X(796),Y(690));c.closePath();c.fillStyle='#3a2212';c.fill();c.strokeStyle=INK;c.lineWidth=4*Z;c.stroke();
+ glowAdd(960,520,380,'110,140,200',.12);}
 function render(f){const t=f/FPS;const sh=SHOTS.find(s=>t>=s.t0&&t<s.t1)||SHOTS[SHOTS.length-1];const tl=t-sh.t0;const id=sh.id;
  c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,W,H);
  let [cx,cy,z]=camFor(sh,t);
- if(id==='5.1'){const d=t-2.2;if(d>0&&d<1){const a=Math.exp(-d*5)*22;cx+=Math.sin(d*80)*a/z;cy+=Math.cos(d*70)*a/z;}}
+ 
  cx+=Math.sin(t*2.3)*1.2/z;cy+=Math.cos(t*1.9)*1.0/z;
  cx=cl(cx,W/2/z,W-W/2/z);cy=cl(cy,H/2/z,H-H/2/z);
  Z=z;SX=cx-W/z/2;SY=cy-H/z/2;
  layer(L.S);
+ doorOpen(t);
  const fl=.5+.5*Math.sin(t*6.1)*Math.sin(t*2.3);
+ // --- kids ---
+ const rBase={expr:'scared',legLen:110,blink:blinkF(t,.2),armL:[.4,.3],armR:[.4,.3],look:.5,lookY:0,talk:0,headTilt:.05};
+ const mBase={expr:'scared',legLen:110,blink:blinkF(t,.55),armL:[.5,.3],armR:[.4,.3],look:-.5,lookY:0,talk:0,headTilt:-.05};
+ const rP=Object.assign({},rBase,{talk:talk('riya52',t)}),mP=Object.assign({},mBase,{talk:talk('monu54',t)});
+ if(t>=6&&t<12.3){rP.expr='surprise';rP.look=-.3;}
+ if(t>=12.3){mP.expr='worry';mP.look=.4;}
+ if(t>=19.5){mP.expr='worry';mP.look=-.6;mP.headTilt=-.04;}
+ const tum=(k,t0,t1,xA,xB,yA,yB,sp)=>{const u=cl((t-t0)/(t1-t0),0,1);return {u,x:lerp(xA,xB,u),y:lerp(yA,yB,u*u)-Math.abs(Math.sin(u*Math.PI*3))*60*(1-u),s:lerp(.3,CS,u),rot:u<1?u*sp:0};};
+ const run=(k,t0,t1,xA,xB,sd)=>{const u=cl((t-t0)/(t1-t0),0,1);const e=Math.pow(u,1.25);const ph=t*15+sd;return {u,x:lerp(xA,xB,Math.pow(u,.55))+(u<1?6*Math.sin(t*9+sd):0),y:lerp(690,k,e),s:lerp(.3,CS,e),pose:u<1?{walk:ph,stride:50*Math.min(1,u*6),bob:Math.abs(Math.sin(ph))*12*e}:{bob:3*Math.abs(Math.sin(t*9+sd))*(1-ss(4,6,t))}};};
+ const rT=run(RY,.5,2.6,890,RX,0),mT=run(MY,.8,2.9,1030,MX,1.5);
+ const V=({'5.1':'nrm','5.2':'r','5.3':'n','5.4':'m','5.5':'nm'})[id];
+ const drawKids=(front)=>{if((rT.u<.75)===front)return;
+ if(rT.u>0&&V.includes('r'))person('riya',Object.assign({},rP,rT.pose,rT.u<1?{expr:'scream',talk:.4}:{}),rT.x,rT.y,rT.s);
+ if(mT.u>0&&V.includes('m'))person('monu',Object.assign({},mP,mT.pose,mT.u<1?{expr:'scream',talk:.4}:{}),mT.x,mT.y,mT.s);
+ };
+ drawKids(false);
  // --- Nani ---
- const crash=2.3;const kick=t>crash?Math.exp(-(t-crash)*4)*Math.sin((t-crash)*18):0;
+ const crash=99;const kick=t>crash?Math.exp(-(t-crash)*4)*Math.sin((t-crash)*18):0;
  let nx=NX-(t>crash?14*Math.exp(-(t-crash)*3):0);
  const nTalk=Math.max(talk('nani51',t),talk('nani53',t),talk('nani55',t));
  let nExp=t<crash?'worry':t<6?'worry':t<12.3?'worry':t<16?'surprise':'worry';if(t>=19.5)nExp='worry';
@@ -53,23 +75,12 @@ function render(f){const t=f/FPS;const sh=SHOTS.find(s=>t>=s.t0&&t<s.t1)||SHOTS[
  const lx=nx+150,ly=NY-210;
  // lantern glow
  glowAdd(lx,ly+20,520,'255,170,70',.32+.08*fl);
- const V={'5.1':'nrm','5.2':'r','5.3':'n','5.4':'m','5.5':'nm'}[id];
  if(V.includes('n')){person('nani',nP,nx,NY,CS);
  lantern(lx,ly,.15*kick*6+.04*Math.sin(t*3)+(t>=12.3&&t<16?.08*Math.sin(t*22):0),t,1.1);}
- // --- kids ---
- const rBase={expr:'scared',legLen:110,blink:blinkF(t,.2),armL:[.4,.3],armR:[.4,.3],look:.5,lookY:0,talk:0,headTilt:.05};
- const mBase={expr:'scared',legLen:110,blink:blinkF(t,.55),armL:[.5,.3],armR:[.4,.3],look:-.5,lookY:0,talk:0,headTilt:-.05};
- const rP=Object.assign({},rBase,{talk:talk('riya52',t)}),mP=Object.assign({},mBase,{talk:talk('monu54',t)});
- if(t>=6&&t<12.3){rP.expr='surprise';rP.look=-.3;}
- if(t>=12.3){mP.expr='worry';mP.look=.4;}
- if(t>=19.5){mP.expr='worry';mP.look=-.6;mP.headTilt=-.04;}
- const tum=(k,t0,t1,xA,xB,yA,yB,sp)=>{const u=cl((t-t0)/(t1-t0),0,1);return {u,x:lerp(xA,xB,u),y:lerp(yA,yB,u*u)-Math.abs(Math.sin(u*Math.PI*3))*60*(1-u),s:lerp(.3,CS,u),rot:u<1?u*sp:0};};
- const rT=tum('r',.4,2.1,900,RX,650,RY,22),mT=tum('m',.7,2.35,1010,MX,650,MY,-26);
- if(rT.u>0&&V.includes('r'))person('riya',rP,rT.x,rT.y,rT.s,rT.u<1?rT.rot:0);
- if(mT.u>0&&V.includes('m'))person('monu',mP,mT.x,mT.y,mT.s,mT.u<1?mT.rot:0);
+ drawKids(true);
  // dust at impact
- if(id==='5.1'&&t>2.2&&t<3){const a=(1-(t-2.2)/.8)*.25;glowAdd(960,1020,260,'200,190,170',a);}
- if(t>=crash&&t<crash+.15){glowAdd(lx,ly+20,300,'255,230,170',.4);}
+ 
+ 
  finish(f,t,sh);
 }
 function finish(f,t,sh){
