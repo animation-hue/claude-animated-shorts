@@ -69,19 +69,19 @@
     return finish(s, { vig: .65 }); };
 
   // ---------- L05 ROOF STORM (flashback, sepia) ----------
-  L.L05_ROOF_STORM_FLASHBACK = () => { seed = 9; const s = mk(), c = s.getContext('2d');
+  L.L05_ROOF_STORM_FLASHBACK = (o = {}) => { seed = 9; const s = mk(), c = s.getContext('2d');
     roofBase(c, { sky: [[0, '#1b1a22'], [0.6, '#3a3340'], [1, '#6b5a58']], noStars: true }); mumty(c); tank(c, 1380, 330);
     for (let i = 0; i < 9; i++) { c.fillStyle = `rgba(20,16,28,${.35 + rnd() * .3})`; c.beginPath(); c.ellipse(rnd() * W, 80 + rnd() * 380, 300 + rnd() * 260, 60 + rnd() * 50, 0.1, 0, 6.3); c.fill(); }
     // lightning
-    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 7; c.beginPath(); let lx = 980, ly = 0; c.moveTo(lx, ly); for (let k = 0; k < 8; k++) { lx += (rnd() - .5) * 90; ly += 60 + rnd() * 30; c.lineTo(lx, ly); } c.stroke(); glow(c, 980, 260, 520, 'rgba(255,255,255,.35)');
+    if (o.lightning !== false) { c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 7; c.beginPath(); let lx = 980, ly = 0; c.moveTo(lx, ly); for (let k = 0; k < 8; k++) { lx += (rnd() - .5) * 90; ly += 60 + rnd() * 30; c.lineTo(lx, ly); } c.stroke(); glow(c, 980, 260, 520, 'rgba(255,255,255,.35)'); }
     // wind-blown sarees (horizontal)
     c.strokeStyle = '#7a6a60'; c.lineWidth = 3; c.beginPath(); c.moveTo(440, 470); c.lineTo(1330, 430); c.stroke();
     [[620, '#c78a96'], [820, '#7ea08a'], [1020, '#d8d4c8']].forEach(([px, col], i) => { poly(c, [[px, 475], [px + 70, 472], [px + 330, 520 + i * 18], [px + 340, 600 + i * 12], [px + 280, 640], [px + 60, 560]], col, INK, 2.5); strokes(c, px, 480, 330, 150, 20, ['#fff', '#201830'], 60, 0.15, .1); });
-    person(c, 'kamla', { expr: 'scared', armR: [2.2, 0.6], armL: [1.6, 0.4], lean: .12 }, 760, 880, 0.64, '#40343a', .25);
-    person(c, 'champa', { expr: 'scared', armR: [2.4, 0.3], armL: [0.6, 0.4], lean: -.1 }, 1170, 900, 0.64, '#40343a', .25, true);
+    if (o.people !== false) { person(c, 'kamla', { expr: 'scared', armR: [2.2, 0.6], armL: [1.6, 0.4], lean: .12 }, 760, 880, 0.64, '#40343a', .25);
+    person(c, 'champa', { expr: 'scared', armR: [2.4, 0.3], armL: [0.3, 0.4], lean: -.1 }, 1170, 900, 0.64, '#40343a', .25, true); }
     // rain
-    c.strokeStyle = 'rgba(210,215,235,.45)'; c.lineWidth = 2; for (let i = 0; i < 520; i++) { const rx = rnd() * (W + 300), ry = rnd() * H; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 40, ry + 110); c.stroke(); }
-    return finish(s, { vig: .6, after: (cc) => { // sepia grade
+    if (o.rain !== false) { c.strokeStyle = 'rgba(210,215,235,.45)'; c.lineWidth = 2; for (let i = 0; i < 520; i++) { const rx = rnd() * (W + 300), ry = rnd() * H; c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx - 40, ry + 110); c.stroke(); } }
+    return finish(s, { vig: .6, after: (cc) => { if (o.sepia === false) return; // sepia grade
         cc.globalCompositeOperation = 'color'; cc.fillStyle = 'rgba(150,105,55,.95)'; cc.fillRect(0, 0, W, H); cc.globalCompositeOperation = 'source-over'; } }); };
 
   // ---------- L02 HOUSE EVENING ----------
