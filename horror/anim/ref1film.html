@@ -1,0 +1,78 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><script src="../chars2.js"></script><script src="../ref1/animals.js"></script><script src="../ref1/locs.js"></script><script>
+const W=1920,H=1080,FPS=30,DUR=24.9;
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;document.body.appendChild(cv);const c=cv.getContext('2d');
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ss=(a,b,t)=>{const u=cl((t-a)/(b-a),0,1);return u*u*(3-2*u)},lerp=(a,b,u)=>a+(b-a)*u;
+const WORDS=[["...from",0,.3],["some",.3,.54],["random",.54,.84],["design.",.84,1.24],["They",1.76,1.78],["are",1.78,1.88],["the",1.88,1.98],["ruins",1.98,2.24],["of",2.24,2.46],["a",2.46,2.58],["fur",2.58,2.76],["coat",2.76,3.04],["your",3.04,3.24],["ancestors",3.24,3.66],["wore",3.66,4.02],["for",4.02,4.18],["millions",4.18,4.44],["of",4.44,4.72],["years.",4.72,5.0],["Every",5.5,5.72],["primate",5.72,6.12],["on",6.12,6.36],["Earth",6.36,6.54],["is",6.54,6.74],["covered",6.74,6.98],["in",6.98,7.16],["thick",7.16,7.38],["fur.",7.38,7.68],["Chimps,",8.28,8.6],["gorillas,",8.84,9.12],["orangutans.",9.64,10.14],["Every",10.58,10.76],["single",10.76,11],["one.",11,11.36],["Except",11.94,11.96],["you,",11.96,12.28],["among",12.6,12.78],["all",12.78,12.98],["the",12.98,13.1],["primates",13.1,13.44],["that",13.44,13.7],["have",13.7,13.8],["ever",13.8,13.96],["lived.",13.96,14.26],["Humans",14.84,15.08],["are",15.08,15.32],["the",15.32,15.4],["only",15.4,15.58],["ones",15.58,15.86],["who",15.86,16],["are",16,16.1],["essentially",16.1,16.4],["naked.",16.4,16.78],["And",17.42,17.52],["for",17.52,17.62],["over",17.62,17.82],["a",17.82,17.98],["century,",17.98,18.3],["nobody",18.66,18.8],["could",18.8,19.1],["figure",19.1,19.26],["out",19.26,19.48],["why.",19.48,19.78],["Think",20.46,20.58],["about",20.58,20.82],["how",20.82,20.98],["strange",20.98,21.34],["this",21.34,21.54],["really",21.54,21.76],["is.",21.76,22.1],["Fur",22.58,22.74],["protects",22.74,23.16],["animals",23.16,23.48],["from",23.48,23.78],["the",23.78,23.92],["sun.",23.92,24.12]];
+// chunks of 2-3 words, break on punctuation
+const CH=[];{let cur=[];WORDS.forEach((w,i)=>{cur.push(i);const end=/[.,]$/.test(w[0]);if(cur.length>=3||end||(cur.length==2&&WORDS[i+1]&&WORDS[i+1][1]-w[2]>.5)){CH.push(cur);cur=[];}});if(cur.length)CH.push(cur);}
+const SHOTS=[{id:'A',t0:0,t1:3.133},{id:'B',t0:3.133,t1:7.833},{id:'C',t0:7.833,t1:12.5},{id:'B2',t0:12.5,t1:17.17},{id:'D',t0:17.17,t1:DUR}];
+const BG={};let LC={};
+function card(fn){const k=document.createElement('canvas');k.width=600;k.height=1000;fn(k.getContext('2d'));return k;}
+const cardH=(n,p,t)=>card(g=>CHARS.draw(g,n,p,t)), cardA=(k,p)=>card(g=>ANIMALS.ape(g,k,p));
+// place a card with soles at (x,y), scale s, optional flip
+function put(k,x,y,s,flip,rot){c.save();c.translate(x,y);if(rot)c.rotate(rot);c.scale(flip?-s:s,s);c.drawImage(k,-300,-975,600,1000);c.restore();}
+const blink=(t,o=0)=>{const u=(t+o)%3.4;return u<.14?1:0;};
+function cam(bgc,cx,cy,z){c.save();c.translate(W/2,H/2);c.scale(z,z);c.translate(-cx,-cy);c.drawImage(bgc,0,0);}
+function endcam(){c.restore();}
+// world->draw helper inside cam: coordinates are bg coords
+function shotA(t){const u=t/3.133,z=lerp(1.0,1.12,u);cam(BG.A,lerp(960,1010,u),lerp(540,560,u),z);
+ const gy=910, br=Math.sin(t*3)*3;
+ put(cardA('chimp',{blink:blink(t),look:0}),420,gy+br,.40);
+ put(cardA('gorilla',{blink:blink(t,1)}),700,gy+br,.47);
+ put(cardA('orang',{blink:blink(t,2),look:-.3}),980,gy+br,.45);
+ put(cardH('youman',{expr:'neutral',blink:blink(t,.5),lean:Math.sin(t*2)*.02},t),1180,gy-6,.5,false);
+ endcam();}
+function shotB(t,k){ // k: 0..1 progress, mode
+ }
+function caveShot(t,l,mode){const z=lerp(1.0,1.18,l),cx=lerp(900,1000,l);cam(BG.B,cx,560,z);
+ const gy=960;let em='worry',cm='neutral',arm=null,lk=0;
+ if(mode==1){cm='worry';}
+ else{ // B2: realisation
+  if(t>13.9&&t<16.3){em='worry';cm=t>15.0?'surprise':'worry';}
+  if(t>16.3){cm='scared';}
+ }
+ const cp={expr:em==='worry'&&mode==0?'worry':'worry',blink:blink(t),look:mode==2?(t>14.8?.8:0):0,lean:Math.sin(t*2)*.02};
+ if(mode==1){cp.expr='worry';cp.armR=[1.2,.6];}
+ else{cp.expr=t<14.8?'worry':(t<16.3?'surprise':'scared');cp.look=t>14.8?0:0;
+  if(t>15.0&&t<16.6){cp.armL=[.5,.9];cp.armR=[-.5,.9];} }
+ put(cardH('caveman',cp,t),1130,gy,.62);
+ put(cardA('chimp',{blink:blink(t,1),expr:(mode==2&&t>15.4)?'worry':undefined,look:mode==1?-.6:.3,talk:0}),640,gy,.62);
+ // question mark
+ if(mode==1){const a=ss(3.9,4.2,t)*(1-ss(7.4,7.7,t));const wob=Math.sin(t*5)*.06;c.save();c.translate(1130,gy-700+(1-ss(3.9,4.25,t))*30);c.rotate(wob);c.scale(.6+.4*ss(3.9,4.25,t),.6+.4*ss(3.9,4.25,t));c.globalAlpha=a;c.font='900 190px "Arial Black",Impact,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=18;c.strokeStyle='#1a1330';c.strokeText('?',0,0);c.fillStyle='#f4f0e0';c.fillText('?',0,0);c.restore();}
+ endcam();}
+function shotC(t){const l=(t-7.833)/4.667,z=lerp(1.0,1.2,l);cam(BG.C,lerp(1000,1150,l),lerp(560,520,l),z);
+ const gy=1000;const pts=t>8.2&&t<11.4;
+ let p={expr:t<12?'neutral':'worry',blink:blink(t),lean:Math.sin(t*2)*.015};
+ // clipboard arm; point to chalkboard during animal list
+ p.armL=[.35,1.2];
+ if(t>8.2&&t<11.4){const k=Math.floor((t-8.28)/.8)%3;p.armR=[2.0+Math.sin(t*5)*.12,.4];p.lookY=0;p.look=.6;}
+ else if(t>11.9){p.armR=[2.7,.9];p.expr='worry';p.look=0;}
+ else{p.armR=[.3,.3];p.look=.3}
+ put(cardH('scientist',p,t),700,gy,.72);
+ // clipboard in left hand
+ c.save();c.translate(700-110,gy-330);c.rotate(-.12);c.fillStyle='#a8682c';c.strokeStyle='#1a1330';c.lineWidth=4;c.fillRect(-34,-46,68,92);c.strokeRect(-34,-46,68,92);c.fillStyle='#f6f2e4';c.fillRect(-27,-38,54,76);c.restore();
+ endcam();}
+function shotD(t){const l=(t-17.17)/(DUR-17.17),z=1.12;const wx=lerp(300,1650,l);cam(BG.D,lerp(900,1050,l*.6)+0,590,z);
+ const gy=930;const wk=t*5.2;
+ const lc=document.createElement('canvas');lc.width=1000;lc.height=700;const g=lc.getContext('2d');ANIMALS.lion(g,{walk:wk,stride:1,bob:1,blink:blink(t),tail:Math.sin(t*3)});
+ // thorns on fur
+ g.fillStyle='#efe8d6';g.strokeStyle='#2a1c0c';g.lineWidth=2;for(const [a,b,r] of [[330,400,-.4],[420,380,.2],[260,420,-.8],[500,420,.5]]){g.save();g.translate(a,b);g.rotate(r);g.beginPath();g.moveTo(0,0);g.lineTo(-8,-34);g.lineTo(8,-2);g.closePath();g.fill();g.stroke();g.restore();}
+ c.save();c.translate(wx,gy);c.scale(.62,.62);c.drawImage(lc,-500,-560,1000,700);c.restore();
+ endcam();}
+function sub(t){let ci=-1;for(let i=0;i<CH.length;i++){const f=WORDS[CH[i][0]][1],nx=CH[i+1]?WORDS[CH[i+1][0]][1]:DUR;const e=Math.min(nx,WORDS[CH[i][CH[i].length-1]][2]+.35);if(t>=f-.02&&t<e){ci=i;break;}}
+ if(ci<0)return;const ids=CH[ci];const ws=ids.map(i=>WORDS[i][0].replace(/^\.\.\./,'').replace(/[.,]$/,'').toUpperCase());
+ let cur=0;ids.forEach((id,k)=>{if(t>=WORDS[id][1])cur=k;});
+ c.save();c.font='900 84px "Arial Black",Impact,sans-serif';c.textAlign='left';c.lineJoin='round';c.miterLimit=2;const wd=ws.map(w=>c.measureText(w+' ').width);const tot=wd.reduce((a,b)=>a+b,0)-c.measureText(' ').width;let px=W/2-tot/2;
+ const pop=1+.06*(1-ss(0,.12,t-WORDS[ids[0]][1]));c.translate(W/2,H-110);c.scale(pop,pop);c.translate(-W/2,-(H-110));
+ ws.forEach((w,k)=>{c.lineWidth=18;c.strokeStyle='#000';c.strokeText(w,px,H-110);c.fillStyle=k===cur?'#ffd900':'#fff';c.fillText(w,px,H-110);px+=wd[k];});c.restore();}
+function drawShot(id,t){if(id==='A')shotA(t);else if(id==='B')caveShot(t,(t-3.133)/4.7,1);else if(id==='C')shotC(t);else if(id==='B2')caveShot(t,(t-12.5)/4.67,2);else shotD(t);}
+window.renderFrame=f=>{const t=f/FPS;let s=SHOTS.find(s=>t>=s.t0&&t<s.t1)||SHOTS[4];
+ c.fillStyle='#000';c.fillRect(0,0,W,H);
+ // dissolve windows
+ const DIS=[[12.5,12.8,'C','B2'],[17.17,17.47,'B2','D']];
+ const d=DIS.find(d=>t>=d[0]&&t<d[1]);
+ if(d){drawShot(d[2],Math.min(t,SHOTS.find(x=>x.id===d[2]).t1-.001));const a=ss(d[0],d[1],t);c.globalAlpha=a;drawShot(d[3],t);c.globalAlpha=1;}
+ else drawShot(s.id,t);
+ sub(t);};
+LC=REFLOCS;BG.A=LC.A_SUNSET_CLIFF();BG.B=LC.B_CAVE_WALL();BG.C=LC.C_LAB();BG.D=LC.D_SAVANNA();window.__ready=true;
+</script>
