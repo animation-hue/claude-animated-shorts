@@ -15,7 +15,7 @@ export const WIN = { z: -0.25, w: 1.6, y0: 0.9, y1: 2.3 };
 export const DOOR = { z: -2.0, w: 0.95, h: 2.1 };
 export const BED = { x0: -0.75, x1: 0.95, z0: 0.9, z1: 3.0 };
 
-export type Room = { root: THREE.Group; ceiling: THREE.Group; southWall: THREE.Group; hand: THREE.Group; glows: THREE.Mesh[]; moon: THREE.Mesh; lampGlow: THREE.Mesh; fan: THREE.Group };
+export type Room = { root: THREE.Group; ceiling: THREE.Group; southWall: THREE.Group; hand: THREE.Group; glows: THREE.Mesh[]; moon: THREE.Mesh; sky: THREE.Mesh; stars: THREE.Points; lampGlow: THREE.Mesh; fan: THREE.Group };
 
 const bx = (x0, y0, z0, x1, y1, z1) => new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
 const cyl = (x, y, z, r0, r1, h, seg = 14) => new THREE.CylinderGeometry(r0, r1, h, seg).translate(x, y + h / 2, z);
@@ -138,5 +138,5 @@ export const buildRoom = (scene: THREE.Scene): Room => {
   const pal = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8).scale(1.1, 0.35, 1.1), skin); pal.position.set(0.1, 0.05, 0.62); hand.add(pal);
   const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.9, 8).rotateX(Math.PI / 2), skin); arm.position.set(0.1, 0.05, 1.2); hand.add(arm);
   [[-0.06, -1.5708, [0.22, 0.18, 0.15]], [0.0, -1.62, [0.26, 0.2, 0.16]], [0.07, -1.52, [0.24, 0.19, 0.15]], [0.14, -1.45, [0.2, 0.16, 0.13]], [0.2, -1.2, [0.14, 0.12, 0.1]]].forEach(([dx, ang, lens]) => hb(0.1 + dx, 0.045, 0.55, ang, lens, 0.018));
-  return { root, ceiling, southWall, hand, glows: gl, moon, lampGlow, fan };
+  return { root, ceiling, southWall, hand, glows: gl, moon, sky, stars, lampGlow, fan };
 };
