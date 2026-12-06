@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf8><body style="margin:0"><canvas id=c></canvas>
+<script src="../chars2.js"></script><script src="chars3.js"></script><script>
+const q=new URLSearchParams(location.search).get('m')||'lineup';
+const c=document.getElementById('c'),x=c.getContext('2d');
+function card(spec,pose){const cv=document.createElement('canvas');cv.width=600;cv.height=1000;CHARS.draw(cv.getContext('2d'),spec,pose,0);return cv;}
+function bg(w,h){c.width=w;c.height=h;const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2a3350');g.addColorStop(1,'#141a30');x.fillStyle=g;x.fillRect(0,0,w,h);}
+function label(t,px,py,sz=34,col='#e8e4f0'){x.fillStyle=col;x.font=`bold ${sz}px sans-serif`;x.textAlign='center';x.fillText(t,px,py);}
+if(q==='lineup'){
+ const L=[['aman','Aman Rathore, 24'],['rohit','Rohit, 24'],['bholu','Bholu Kaka, 70'],['savitri','Savitri (bahu, flashback)'],['chudail','Chabi Wali Chudail'],['amma','"Bagal wali amma" (her disguise)'],['ronitPossessed','Rohit, possessed (final sting)']];
+ bg(7*440,1250);
+ L.forEach(([n,t],i)=>{const cx=230+i*440;x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(cx,1130,150,26,0,0,6.3);x.fill();
+  x.drawImage(card(n,{expr:n==='chudail'?'neutral':(n==='ronitPossessed'?'scream':'happy'),float:n==='chudail'?40:0}),cx-285,1130-975*.95+18,570,950);label(t,cx,1215,28);});
+ label('CHABI WALI CHUDAIL  -  CAST LINE-UP',7*440/2,60,44,'#ffd98a');
+}else if(q==='expr'){
+ const rows=['aman','rohit','bholu','savitri'], cols=['neutral','happy','scared','scream','worry','talk','surprise'];
+ bg(cols.length*400+160,rows.length*680+90);label('EXPRESSIONS',(cols.length*400+160)/2,56,40,'#ffd98a');
+ rows.forEach((n,r)=>cols.forEach((e,k)=>{const cx=160+k*400+200,cy=r*680+110;x.drawImage(card(n,{expr:e==='talk'?'neutral':e,talk:e==='talk'?.8:0}),cx-200,cy,400,667);if(r===0)label(e,cx,cy-8,26);}));
+}else if(q==='ghost'){
+ bg(2400,1100);
+ const P=[['chudail',{expr:'neutral',float:40},'Standing / floating'],['chudail',{back:true,float:40},'Back view (hair to the floor)'],['chudail',{expr:'scream',float:90,headTilt:.2,armR:[2.2,-.4],armL:[2.0,.3]},'Scare pose (window / well)'],['amma',{expr:'happy',armR:[.5,.3]},'Disguise voice: sweet old amma'],['ronitPossessed',{expr:'scream',headTilt:.15},'Possessed Rohit, white eyes']];
+ P.forEach(([n,p,t],i)=>{x.drawImage(card(n,p),20+i*470,40,450,750);label(t,245+i*470,830,26);});
+ label('Chudail: red saree, reversed feet (shown in footprints / props), black eyes, hair to the ground',1200,1000,30,'#ffd98a');
+}
+window.__ready=true;
+</script>
