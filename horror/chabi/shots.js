@@ -26,18 +26,18 @@ sc.push({ title: 'COLD OPEN', t0: 0, t1: 15, shots: [
 sc.push({ title: 'NORMAL WORLD + THE WARNING', t0: 15, t1: 90, shots: [
   S('gate_day', 'WIDE', '', '', NAR + ': "रामपुर गाँव। पहाड़ी पर खड़ी थी राठौर हवेली — पच्चीस साल से बंद।"', 4, { zoom: .3 }),
   S('gate_day', 'MS', 'a', 'a:neutral,r:happy', NAR + ': "दिल्ली से आया था अमन राठौर, इस हवेली का आख़िरी वारिस… उसे बेचने।"', 4),
-  S('gate_day', 'TWO', 'a,r', 'a:neutral,r:surprise', RO + ': "भाई, ये हवेली है या भूतों का पीजी? देख, खिड़की पर कोई खड़ा है!"', 5, { sp: 'r' }),
-  S('gate_day', 'CU', 'a', 'a:happy,r:surprise', AM + ' (हँसकर): "कबूतर है, डरपोक। कल डीलर आएगा, साइन करेंगे, और निकल लेंगे।"', 5, { sp: 'a' }),
-  S('gate_day', 'MS', 'b', 'a:neutral,r:neutral,b:grim', '[गेट की लंबी चरमराहट] — भोलू काका आते हैं', 2.5),
+  S('gate_day', 'TWO', 'a,r', 'a:neutral,r:surprise,b:grim', RO + ': "भाई, ये हवेली है या भूतों का पीजी? देख, खिड़की पर कोई खड़ा है!"', 5, { sp: 'r', gate: { R: .9 }, st: { bholu: [.3, 0, -.4, 0] } }),
+  S('gate_day', 'CU', 'a', 'a:happy,b:grim', AM + ' (हँसकर): "कबूतर है, डरपोक। कल डीलर आएगा, साइन करेंगे, और निकल लेंगे।"', 5, { sp: 'a', ang: -14, gate: { R: 1.5 }, st: { bholu: [0, 0, 1.5, 0] } }),
+  S('gate_day', 'MS', 'b', 'a:neutral,r:neutral,b:grim', '[गेट की लंबी चरमराहट] — भोलू काका लालटेन लिए पास आते हैं', 2.5),
   S('gate_day', 'CU', 'b', 'b:grim', BH + ': "छोटे मालिक… आप आ गए। पर आज रात यहाँ मत रुकिए।"', 5, { sp: 'b' }),
-  S('gate_day', 'CU', 'a', 'a:worry', AM + ': "क्यों काका? लाइट नहीं है क्या?"', 3, { sp: 'a' }),
+  S('gate_day', 'CU', 'a', 'a:worry,b:grim', AM + ': "क्यों काका? लाइट नहीं है क्या?"', 3, { sp: 'a', ang: -14, gate: { R: 1.5 }, st: { bholu: [.2, 0, 3.0, 0] } }),
   S('gate_day', 'CU', 'b', 'b:grim', BH + ': "आज अमावस है। रात को कोई औरत दरवाज़ा खटखटाए… और कहे, \'बेटा, अपनी चाबी दे दो\'… तो उसे चाबी मत देना। कभी नहीं।"', 8, { sp: 'b', el: -8 }),
   S('tehkhana_door', 'PROP', '', '', '(V: नियम — ताले में सिर्फ़ एक चाबी)', 3, { p: [{ n: 'key_in_lock', p: [0, -.2, -3.95], s: .8 }], cam: { p: [0, .2, -.6], l: [0, -.2, -3.95], f: 34 } }),
   S('gate_day', 'CU', 'r', 'r:happy', RO + ': "चाबी? भूतनी को चाबी चाहिए? बाइक चुराएगी क्या?"', 4, { sp: 'r' }),
   S('gate_day', 'CU', 'b', 'b:grim', BH + ' (धीरे): "जिसने भी चाबी दी… सुबह ताले में सिर्फ़ उसकी चाबी लटकी मिली। आदमी नहीं।"', 6, { sp: 'b', el: -12 }),
-  S('tehkhana_door', 'PROP', '', '', '(V: ख़ाली ताला, लटकती चाबी)', 3, { p: [{ n: 'key_in_lock', p: [0, -.2, -3.95], s: .8 }], cam: { p: [0, -.1, -1.3], l: [0, -.2, -3.95], f: 30 } }),
-  S('gate_day', 'TWO', 'a,r', 'a:worry,r:worry', '[पीपल के पत्तों की सरसराहट · मंदिर की घंटी]', 3),
-  S('gate_day', 'WIDE', '', 'a:neutral,r:neutral', '(हवेली पर शाम की छाया)', 3, { zoom: .25 }),
+  S('tehkhana_door', 'PROP', '', '', '(V: ख़ाली ताला, लटकती चाबी)', 3, { p: [{ n: 'key_in_lock', p: [0, .6, -3.95], s: .8 }], bright: 1, cam: { p: [0, .8, .6], l: [0, .5, -3.95], f: 40 } }),
+  S('gate_day', 'TWO', 'a,r', 'a:worry,r:worry,b:neutral', '[भोलू काका धीरे से मुड़कर, सामान्य चाल में गेट से हवेली के अंदर चले जाते हैं · पीपल के पत्तों की सरसराहट · मंदिर की घंटी]', 3, { gate: { R: 1.5 }, st: { bholu: [0, 0, 2.2, Math.PI] } }),
+  S('gate_day', 'WIDE', '', 'a:neutral,r:neutral', '(शाम ढलती है — हवेली पर लंबी परछाइयाँ, गेट खुला, काका अंदर। अगला सीन: रात)', 3, { cam: { p: [0, 3.6, 22], l: [0, 2.2, 0], f: 38 }, dusk: 1, gate: { R: 1.5 }, st: { aman: [-1.4, 0, 8.4, Math.PI], rohit: [1.4, 0, 8.6, Math.PI] } }),
 ] });
 // 3. FIRST SIGNS 1:30-3:00 (fake scare)
 sc.push({ title: 'FIRST SIGNS · SCARE 1', t0: 90, t1: 180, shots: [
@@ -142,4 +142,4 @@ sc.push({ title: 'ENDING + FINAL STING', t0: 480, t1: 530, shots: [
 export const SCENES = sc;
 // timing: scale weights to window
 let n = 0;
-for (const s of sc) { const W = s.shots.reduce((a, b) => a + b.w, 0); let t = s.t0; for (const sh of s.shots) { sh.dur = +(sh.w / W * (s.t1 - s.t0)).toFixed(2); sh.t = +t.toFixed(2); t += sh.dur; sh.n = ++n; } }
+for (const s of sc) { const W = s.shots.reduce((a, b) => a + b.w, 0); let t = s.t0; for (const sh of s.shots) { sh.dur = +(sh.w / W * (s.t1 - s.t0)).toFixed(2); sh.t = +t.toFixed(2); t += sh.dur; sh.n = ++n; if (sh.loc === 'gate_day' && sh.n >= 10 && sh.n <= 19 && !sh.gate) sh.gate = { R: 1.5 }; } }

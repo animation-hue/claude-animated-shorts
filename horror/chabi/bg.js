@@ -42,8 +42,9 @@ L.gate_day = () => { const g = new THREE.Group(), sandstone = M(brickC('#b4503a'
   // compound wall + gate
   wall(g, 5.2, 3, .6, sandstone, -3.8, 0, 0); wall(g, 5.2, 3, .6, sandstone, 3.8, 0, 0); wall(g, 6, 3.2, .6, sandstone, -9.5, 0, -.6, .12); wall(g, 6, 3.2, .6, sandstone, 9.5, 0, -.6, -.12);
   for (const s of [-1, 1]) { wall(g, 1, 4.4, 1, sandstone, s * 1.6, 0, 0); part(g, rb(1.3, .25, 1.3, .06), plaster, s * 1.6, 4.5, 0, { px: 2 }); part(g, sphG(.42), toon('#d9b878'), s * 1.6, 4.95, 0, { px: 2.4 }); part(g, cylG(.5, .55, .12, 4), plaster, s * 1.6, 4.6, 0, { px: 2 }); }
-  const wd = M(woodC('#4a2c1a'), 1, 1); for (const s of [-1, 1]) { part(g, rb(1.1, 3.9, .18, .03), wd, s * .55, 1.95, .05, { px: 2.4 }); for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) part(g, sphG(.045), toon('#1c1c20'), s * .55 + (i - 1.5) * .22, .5 + j * .6, .17, { ink: false }); }
-  part(g, new THREE.TorusGeometry(.12, .025, 8, 16), toon('#2a2a30'), -.18, 1.8, .17, { ink: false }); part(g, new THREE.TorusGeometry(.12, .025, 8, 16), toon('#2a2a30'), .18, 1.8, .17, { ink: false });
+  const wd = M(woodC('#4a2c1a'), 1, 1); const gate = {}; for (const s of [-1, 1]) { const pv = new THREE.Group(); pv.position.set(s * 1.1, 0, .05); g.add(pv); gate[s < 0 ? 'L' : 'R'] = pv; pv.userData.s = s;
+    part(pv, rb(1.1, 3.9, .18, .03), wd, -s * .55, 1.95, 0, { px: 2.4 }); for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) part(pv, sphG(.045), toon('#1c1c20'), -s * .55 + (i - 1.5) * .22, .5 + j * .6, .12, { ink: false });
+    part(pv, new THREE.TorusGeometry(.12, .025, 8, 16), toon('#2a2a30'), -s * .92, 1.8, .12, { ink: false }); }
   // haveli behind: two storeys, arches, balcony, chhatri
   const hv = new THREE.Group(); hv.position.set(0, 0, -9); g.add(hv); wall(hv, 14, 4.2, 4, plaster, 0, 0, 0); wall(hv, 14, 3.4, 4, plaster, 0, 4.2, 0); wall(hv, 15, .3, 4.6, sandstone, 0, 7.6, 0); wall(hv, 15, .4, 4.6, sandstone, 0, 4.15, .1);
   for (let i = -3; i <= 3; i++) { archWin(hv, i * 1.9, .2, 2.02, .9, 2.3, { frame: '#6a4a2a', bars: i % 2 }); archWin(hv, i * 1.9, 4.6, 2.02, .8, 1.9, { frame: '#6a4a2a' }); }
@@ -67,7 +68,7 @@ L.gate_day = () => { const g = new THREE.Group(), sandstone = M(brickC('#b4503a'
   { const jl = new THREE.PointLight('#ffe6a0', 1.2, 6); jl.position.set(2.4, 1.1, 0); jp.add(jl); }
   // low sun glow & clouds
   for (let i = 0; i < 6; i++) part(g, sphG(2 + R() * 2), toon('#ffffff', { transparent: true, opacity: .9 }), -70 + i * 28, 38 + R() * 8, -90, { scale: [2.6, .5, .8], ink: false });
-  return { g, sky: '#8ec8ee', fog: ['#cfe6f4', 30, 90], amb: ['#c8d8f0', .9], sun: ['#fff0c8', 1.7, [8, 12, 10]], rim: null, cam: { p: [0, 2.6, 17], l: [0, 2.6, 0], f: 38 }, cast: [['aman', -1.2, 0, 8.2, .1, 'neutral'], ['rohit', 1.1, 0, 8.4, -.15, 'happy'], ['bholu', 0, 0, 5.6, 0, 'grim']] }; };
+  return { g, gate, sky: '#8ec8ee', fog: ['#cfe6f4', 30, 90], amb: ['#c8d8f0', .9], sun: ['#fff0c8', 1.7, [8, 12, 10]], rim: null, cam: { p: [0, 2.6, 17], l: [0, 2.6, 0], f: 38 }, cast: [['aman', -1.2, 0, 8.2, .1, 'neutral'], ['rohit', 1.1, 0, 8.4, -.15, 'happy'], ['bholu', 0, 0, 5.6, 0, 'grim']] }; };
 // =============== 2. COURTYARD NIGHT ===============
 L.courtyard = () => { const g = new THREE.Group(), stone = M(brickC('#6a5f58', '#2c2622', 8), 3, 2), pl = M(plasterC('#8f8a7c', '20,20,30'), 2, 1), fl = M(tileC('#58524c', '#4a443f'), 6, 6);
   stars(g); floor(g, 26, 26, fl);

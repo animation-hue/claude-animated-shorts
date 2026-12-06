@@ -7,7 +7,8 @@ import { PROPS } from './props.js';
 import { buildCast, skeleton, setExpr, CAST, RES } from './c3d.js';
 import { SCENES, STAGE, NAMES } from './shots.js';
 const Q=new URLSearchParams(location.search);const SC=+Q.get('scene')||1,PG=+Q.get('page')||0,PER=+Q.get('per')||18;
-const all=SCENES[SC-1].shots;const shots=all.slice(PG*PER,PG*PER+PER);
+const all=SCENES[SC-1].shots;let shots=all.slice(PG*PER,PG*PER+PER);
+if(Q.get('fix')){const FIX=(await import('./fix'+SC+'.js')).FIX;shots=FIX(all);}
 const COLS=3,CW=640,CH=360,TH=104,CELL=CH+TH,rows=Math.ceil(shots.length/COLS),W=COLS*CW,H=rows*CELL+70;
 const cv=document.createElement('canvas');cv.width=W;cv.height=H;document.body.appendChild(cv);
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.setScissorTest(true);R.setClearColor('#05060b');R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.clear();RES.set(CW,CH);
@@ -19,10 +20,10 @@ const angTo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
 function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t;}
 function build(s){
  const sc=new THREE.Scene();const added=[];const add=o=>{sc.add(o);added.push(o);return o;};
- let d=null;if(s.loc){d=loc(s.loc);add(d.g);sc.background=new THREE.Color(d.sky);if(d.fog)sc.fog=new THREE.Fog(...d.fog);sc.add(new THREE.AmbientLight(d.amb[0],d.amb[1]));const sn=new THREE.DirectionalLight(d.sun[0],d.sun[1]);sn.position.set(...d.sun[2]);sc.add(sn);}else sc.background=new THREE.Color('#000');
+ let d=null;if(s.loc){d=loc(s.loc);add(d.g);if(d.gate){for(const k of ['L','R']){const a=(s.gate&&s.gate[k])||0;d.gate[k].rotation.y=d.gate[k].userData.s*a;}}sc.background=new THREE.Color(d.sky);if(d.fog)sc.fog=new THREE.Fog(...d.fog);if(s.dusk){sc.background=new THREE.Color('#f0a068');sc.fog=new THREE.Fog('#e8a878',30,80);}sc.add(new THREE.AmbientLight(s.dusk?'#9a7a96':d.amb[0],s.dusk?.75:d.amb[1]));const sn=new THREE.DirectionalLight(s.dusk?'#ff8a3c':d.sun[0],s.dusk?1.9:d.sun[1]);sn.position.set(...(s.dusk?[-16,3,6]:d.sun[2]));sc.add(sn);}else sc.background=new THREE.Color('#000');
  const cs={};const st=STAGE[s.loc]||{};
  const list=(s.c||'').split(',').filter(Boolean);
- for(const it of list){const [k,ex='neutral',tk]=it.split(':');const name=NAMES[k];const G=ch(name);const p=st[name]||[0,0,0,0];
+ for(const it of list){const [k,ex='neutral',tk]=it.split(':');const name=NAMES[k];const G=ch(name);const p=(s.st&&s.st[name])||st[name]||[0,0,0,0];
   G.position.set(p[0],p[1],p[2]);G.rotation.set(p[4]||0,p[3]||0,p[5]||0);
   const talk=(s.sp===k)?.7:(tk?+tk:0);
   if(name!=='skeleton'){if(s.poss&&name==='rohit'){setExpr(G,ex,talk,Object.assign(CAST.rohit(),{eyes:'white',blush:false}));}else setExpr(G,ex,talk,G.userData.o);}
@@ -45,7 +46,7 @@ function build(s){
  else if(d){const z=s.zoom||0;const p=V(...d.cam.p),l=V(...d.cam.l);place(p.clone().lerp(l,z),l,d.cam.f);}
  else place(V(0,0,5),V(0,0,0),30);
  // soft face/key light travelling with the camera
- const kl=new THREE.PointLight('#ffe2b8',s.type==='PROP'?3.2:2.0,9,1.4);kl.position.copy(cam.position).add(V(0,.5,0));sc.add(kl);
+ const kl=new THREE.PointLight('#ffe2b8',s.type==='PROP'?(s.bright?7:3.2):2.0,9,1.4);kl.position.copy(cam.position).add(V(0,.5,0));sc.add(kl);
  return {sc,cam,added};
 }
 const tc=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
