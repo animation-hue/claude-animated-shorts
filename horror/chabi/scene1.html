@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf8"><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"/sample/node_modules/three/build/three.module.js","three/addons/":"/sample/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { BG } from './bg.js';
+import { buildCast, setExpr, RES } from './c3d.js';
+import { STAGE } from './shots.js';
+const W=1920,H=1080,FPS=30;
+const TJ=await (await fetch('s1/timing.json')).json();const TM=TJ.TM,ENV=TJ.env;
+const out=document.createElement('canvas');out.width=W;out.height=H;document.body.appendChild(out);const g2=out.getContext('2d');
+const gl=document.createElement('canvas');gl.width=W;gl.height=H;gl.style.display='none';document.body.appendChild(gl);
+const R=new THREE.WebGLRenderer({canvas:gl,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);RES.set(W,H);
+// ---- world: courtyard night, Aman + Chudail ----
+const d=BG.courtyard();const sc=new THREE.Scene();sc.add(d.g);sc.background=new THREE.Color(d.sky);sc.fog=new THREE.Fog(...d.fog);
+sc.add(new THREE.AmbientLight(d.amb[0],d.amb[1]));const sun=new THREE.DirectionalLight(d.sun[0],d.sun[1]);sun.position.set(...d.sun[2]);sc.add(sun);
+const lights=[];d.g.traverse(o=>{if(o.isPointLight)lights.push([o,o.intensity]);});
+const aman=buildCast('aman'),chud=buildCast('chudail');
+const place=(G,p)=>{G.position.set(p[0],p[1],p[2]);G.rotation.y=p[3];sc.add(G);};
+place(aman,STAGE.courtyard.aman);place(chud,[2.4,0,-3.6,0]);chud.visible=false;
+const key=new THREE.PointLight('#ffe2b8',2.0,9,1.4);sc.add(key);
+const cam=new THREE.PerspectiveCamera(30,W/H,.05,300);
+aman.updateMatrixWorld(true);const head0=new THREE.Vector3();aman.userData.J.head.getWorldPosition(head0);const Ra=aman.userData.Hd;
+chud.updateMatrixWorld(true);const headC=new THREE.Vector3();chud.userData.J.head.getWorldPosition(headC);const Rc=chud.userData.Hd;
+// ---- helpers ----
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);const mix=(a,b,t)=>a+(b-a)*t;
+const nz=(t,s)=>Math.sin(t*12.9898+s*78.233)*.5+Math.sin(t*7.31+s*3.1)*.3+Math.sin(t*23.7+s*11.7)*.2;
+function setCam(c,l,fov){cam.fov=fov;cam.position.copy(c);cam.lookAt(l);cam.updateProjectionMatrix();key.position.copy(c).add(new THREE.Vector3(0,.5,0));}
+function cuCam(head,Rd,k,angDeg,dolly,t,shake){ // face-centred, fixed grid framing: head centre on screen centre
+ const fov=26,fh=k*Rd,dist=fh/2/Math.tan(fov*Math.PI/360)*dolly;const a=(angDeg)*Math.PI/180;
+ const c=new THREE.Vector3(head.x,head.y-.3*Rd,head.z);const p=c.clone().add(new THREE.Vector3(Math.sin(a)*dist,0,Math.cos(a)*dist));
+ p.x+=nz(t,1)*shake;p.y+=nz(t,2)*shake;c.x+=nz(t,3)*shake*.4;c.y+=nz(t,4)*shake*.4;setCam(p,c,fov);}
+const state={};function face(G,k,expr,talk){const key=expr+':'+talk;if(state[k]===key)return;state[k]=key;setExpr(G,expr,talk,G.userData.o);}
+function envAt(name,t){const e=ENV[name];const i=Math.floor((t-e.start)*FPS);return (i<0||i>=e.env.length)?0:e.env[i];}
+const blinkAt=t=>{const ph=(t%3.1);return ph>2.95&&ph<3.05||((t*1.0)%5.3>5.18);};
+// ---- subtitles ----
+const SUB=[[V('chudail'),'बेटा… दरवाज़ा खोलो… बस अपनी चाबी दे दो…','#d9c2ff'],[V('aman'),'रोहित… तूने… तूने उसे चाबी दे दी थी?','#ffffff'],[V('narrator'),'पर ये सब शुरू कैसे हुआ?  चलिए… एक रात पीछे चलते हैं।','#ffd98a']];
+function V(n){return [ENV[n].start,ENV[n].start+ENV[n].dur];}
+function drawSub(t){for(const [[a,b],txt,col] of SUB){if(t>=a-.05&&t<=b+.15){const al=Math.min(1,(t-a+.05)/.15,(b+.15-t)/.15);g2.save();g2.globalAlpha=Math.max(0,al);g2.font="700 54px 'Noto Sans Devanagari',sans-serif";g2.textAlign='center';g2.lineJoin='round';g2.lineWidth=12;g2.strokeStyle='rgba(0,0,0,.9)';g2.strokeText(txt,W/2,H-70);g2.fillStyle=col;g2.fillText(txt,W/2,H-70);g2.restore();}}}
+function vignette(){const gr=g2.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g2.fillStyle=gr;g2.fillRect(0,0,W,H);}
+function grain(t,amt){g2.save();g2.globalAlpha=amt;for(let i=0;i<260;i++){g2.fillStyle=(i&1)?'#fff':'#000';g2.fillRect(Math.abs(nz(t+i,i))*W%W,Math.abs(nz(t*1.7+i,i+5))*H%H,2,2);}g2.restore();}
+// ---- the frame ----
+window.renderFrame=function(f){
+ const t=f/FPS;chud.visible=false;
+ // flicker
+ for(const [l,b] of lights)l.intensity=b*(.86+.14*nz(t*2.2,l.id%7)+.05*Math.sin(t*31+l.id));
+ // idle: breathing + trembling
+ const trem=t<TM.s4a[0]?.012:.02;const J=aman.userData.J;aman.scale.y=1+.007*Math.sin(t*2.1);
+ J.head.rotation.z=.03*Math.sin(t*1.3)+trem*Math.sin(t*41);J.head.rotation.x=.02*Math.sin(t*.9)+trem*.6*Math.sin(t*37+1);
+ let seg='';
+ if(t<TM.s1[1]){seg='s1';}
+ else if(t<TM.s2[1])seg='s2';else if(t<TM.s3[1])seg='s3';else if(t<TM.s4a[1])seg='s4a';else if(t<TM.s4b[1])seg='s4b';else if(t<TM.blk[1])seg='blk';else seg='s5';
+ const mouth=q=>q>.7?1:q>.4?.65:q>.15?.3:0;
+ g2.fillStyle='#000';g2.fillRect(0,0,W,H);
+ let black=false;
+ if(seg==='s1'){ // establishing: slow dolly in toward Aman
+  const u=sm((t-TM.s1[0])/(TM.s1[1]-TM.s1[0]));face(aman,'a','scared',0);
+  const p=new THREE.Vector3(mix(.4,-.3,u),mix(2.1,1.9,u),mix(8.2,6.2,u)),l=new THREE.Vector3(-1.2,1.35,2);setCam(p.add(new THREE.Vector3(nz(t,1)*.015,nz(t,2)*.015,0)),l,34);}
+ else if(seg==='s2'){ // listening to the voice outside: CU, slow push-in, eyes wide
+  const u=(t-TM.s2[0])/(TM.s2[1]-TM.s2[0]);face(aman,'a',blinkAt(t)?'blink':'scared',0);cuCam(head0,Ra,4.4,0,mix(1.06,.9,u),t,.004);}
+ else if(seg==='s3'){ // Aman speaks (lip-synced to the audio envelope)
+  const u=(t-TM.s3[0])/(TM.s3[1]-TM.s3[0]);const q=envAt('aman',t);face(aman,'a',blinkAt(t)?'blink':'worry',mouth(q));cuCam(head0,Ra,4.4,-24+6*u,mix(.98,.92,u),t,.004);}
+ else if(seg==='s4a'){ // three knocks: Aman flinches on each
+  let hit=0;for(const k of TM.knocks){const dt=t-k;if(dt>=0&&dt<.5)hit=Math.max(hit,Math.exp(-dt*9));}
+  face(aman,'a','scared',0);aman.scale.y=1+.007*Math.sin(t*2.1)-.02*hit;J.head.rotation.x+=.1*hit;J.head.rotation.z+=.05*hit*Math.sin(t*60);
+  cuCam(head0,Ra,4.4,0,.9-.07*hit,t,.004+.018*hit);}
+ else if(seg==='s4b'){ // SCARE: Chudail screams into the lens
+  chud.visible=true;face(chud,'c','scream',0);const j=nz(t*40,9);cuCam(headC,Rc,3.7,0,.72+.1*(1-(t-TM.s4b[0])/(TM.s4b[1]-TM.s4b[0])),t*8,.03);}
+ else if(seg==='blk'){black=true;}
+ else{black=true;}
+ if(!black){R.render(sc,cam);g2.drawImage(gl,0,0);vignette();grain(t,.06);
+  if(seg==='s4b'){const k=(t-TM.s4b[0])*FPS;if(k<2){g2.fillStyle=`rgba(255,255,255,${k<1?.85:.4})`;g2.fillRect(0,0,W,H);}g2.fillStyle='rgba(150,0,10,.18)';g2.fillRect(0,0,W,H);}}
+ // fade-in from black at the very start
+ if(t<.7){g2.fillStyle=`rgba(0,0,0,${1-t/.7})`;g2.fillRect(0,0,W,H);}
+ if(seg==='s5'){const u=(t-TM.s5[0]);const a=Math.min(1,u/.6);g2.save();g2.globalAlpha=a*(t>TM.end-.7?(TM.end-t)/.7:1);g2.font="700 96px 'Noto Sans Devanagari',sans-serif";g2.textAlign='center';g2.fillStyle='#c9b88a';g2.shadowColor='#7a0f14';g2.shadowBlur=30;g2.fillText('एक रात पीछे…',W/2,H/2-30+ (1-a)*14);g2.font="500 40px sans-serif";g2.shadowBlur=0;g2.fillStyle='rgba(201,184,138,.7)';g2.fillText('CHABI WALI CHUDAIL',W/2,H/2+50);g2.restore();}
+ drawSub(t);
+};
+document.fonts.load("700 54px 'Noto Sans Devanagari'").then(()=>{window.__ready=true;});
+</script>

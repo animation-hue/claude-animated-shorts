@@ -1,0 +1,17 @@
+worker 0 frame 0
+worker 3 frame 3
+worker 2 frame 2
+worker 1 frame 1
+worker 2 frame 182
+worker 0 frame 180
+worker 1 frame 181
+worker 3 frame 183
+worker 0 frame 360
+worker 3 frame 363
+worker 2 frame 362
+worker 1 frame 361
+done
+
+real	0m41.278s
+user	0m4.868s
+sys	0m1.249s
