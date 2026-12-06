@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><body style="margin:0"><script src="../chars2.js"></script><script src="../loc.js"></script><script>
+const cv=document.createElement('canvas');cv.width=1920;cv.height=1080;document.body.appendChild(cv);const c=cv.getContext('2d');
+const names=Object.keys(LOCS);console.log(names.join(','));
+window.renderFrame=f=>{const n=names[f];c.drawImage(LOCS[n]({}),0,0);c.fillStyle='#fff';c.font='40px sans-serif';c.fillText(n,30,60);};window.__ready=true;
+</script>
