@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf8"><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"/sample/node_modules/three/build/three.module.js","three/addons/":"/sample/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { PROPS, PROPNAMES } from './props.js';
+import { RES } from './c3d.js';
+const Q=new URLSearchParams(location.search),W=+(Q.get('w')||1920),H=+(Q.get('h')||1080);
+const LAB={old_key:'पुरानी चाबी · Old Key',padlock_chain:'ताला + ज़ंजीर · Padlock & Chain',key_in_lock:'ताले में सिर्फ़ चाबी · Key in Lock',black_cat:'काली बिल्ली · Black Cat',payal:'पायल · Payal',well_bucket:'कुएँ की बाल्टी · Well Bucket',phone_torch:'फ़ोन टॉर्च · Phone Torch',car_key:'गाड़ी की चाबी · Car Key',saree_scrap:'साड़ी का टुकड़ा · Saree Scrap',old_photo:'पुरानी फ़ोटो · Old Photo',lantern:'लालटेन · Lantern',footprints:'उल्टे पैरों के निशान · Reversed Footprints',matka:'मटका · Matka',wall_chain:'दीवार की ज़ंजीर · Wall Chain',charpai:'चारपाई · Charpai'};
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;document.body.appendChild(cv);
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.setScissorTest(true);RES.set(W/5,H/3);
+const sc=new THREE.Scene();sc.background=new THREE.Color('#14161f');sc.add(new THREE.AmbientLight('#aab4d8',1.3));const d=new THREE.DirectionalLight('#ffffff',2.2);d.position.set(3,5,6);sc.add(d);const rim=new THREE.DirectionalLight('#6a80d0',1.2);rim.position.set(-4,2,-4);sc.add(rim);
+const COLS=5,ROWS=3,cw=W/COLS,ch=H/ROWS;
+PROPNAMES.forEach((n,i)=>{const g=PROPS[n]();const fit=g.userData.fit||2;const bx=new THREE.Box3().setFromObject(g),c=bx.getCenter(new THREE.Vector3());g.position.sub(c);const w=new THREE.Group();w.add(g);w.rotation.y=n==='footprints'?0:-.5;if(n==='footprints'||n==='charpai')w.rotation.x=.55;if(n==='key_in_lock')w.rotation.y=-.25;sc.add(w);
+ const col=i%COLS,row=Math.floor(i/COLS);const cam=new THREE.PerspectiveCamera(30,cw/ch,.1,100);const dist=fit*3.0;cam.position.set(0,0,dist);cam.lookAt(0,0,0);
+ R.setViewport(col*cw,H-(row+1)*ch,cw,ch);R.setScissor(col*cw,H-(row+1)*ch,cw,ch);R.render(sc,cam);sc.remove(w);
+ const o=document.createElement('div');o.textContent=(i+1)+'. '+LAB[n];o.style.cssText=`position:absolute;left:${col*cw}px;top:${row*ch+ch-34}px;width:${cw}px;text-align:center;color:#e8dcc0;font:600 20px sans-serif;text-shadow:0 2px 4px #000`;document.body.appendChild(o);});
+window.__ready=true;
+</script>
