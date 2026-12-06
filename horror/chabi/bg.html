@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf8"><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"/sample/node_modules/three/build/three.module.js","three/addons/":"/sample/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { BG, BGNAMES } from './bg.js';
+import { buildCast, skeleton, setExpr, RES } from './c3d.js';
+const Q=new URLSearchParams(location.search);const NAME=Q.get('loc')||'courtyard',W=+(Q.get('w')||1920),H=+(Q.get('h')||1080),CAST=Q.get('cast')==='1';
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;document.body.appendChild(cv);
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.shadowMap.enabled=false;RES.set(W,H);
+const sc=new THREE.Scene();const d=BG[NAME]();sc.add(d.g);sc.background=new THREE.Color(d.sky);if(d.fog)sc.fog=new THREE.Fog(d.fog[0],d.fog[1],d.fog[2]);
+sc.add(new THREE.AmbientLight(d.amb[0],d.amb[1]));const sun=new THREE.DirectionalLight(d.sun[0],d.sun[1]);sun.position.set(...d.sun[2]);sc.add(sun);
+const cam=new THREE.PerspectiveCamera(d.cam.f*(W/H>1?1:1.5),W/H,.1,300);cam.position.set(...d.cam.p);cam.lookAt(...d.cam.l);
+if(CAST){for(const [n,x,y,z,ry,ex] of d.cast){const c=n==='skeleton'?skeleton():buildCast(n);if(n!=='skeleton')setExpr(c,ex,0);c.position.set(x,y,z);c.rotation.y=ry;sc.add(c);}}
+R.render(sc,cam);window.__ready=true;
+</script>
