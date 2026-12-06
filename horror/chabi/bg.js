@@ -107,9 +107,9 @@ L.upper_room = () => { const g = new THREE.Group(), wl = M(plasterC('#a39a82', '
   return { g, sky: '#02030a', fog: ['#0a0c14', 8, 26], amb: ['#2a3258', 1.0], sun: ['#4a5ea8', .5, [-3, 5, 4]], cam: { p: [0, 1.9, 7.6], l: [0, 1.6, -2], f: 44 }, cast: [['aman', -1.1, 0, 2.6, .5, 'worry'], ['rohit', .9, 0, 2.9, -.4, 'scared']] }; };
 // =============== 4. WINDOW / GRILLE ===============
 L.window_grille = () => { const g = new THREE.Group(), pl = M(plasterC('#8e8470', '30,24,16'), 2, 1), stone = M(brickC('#5e5650', '#26211e', 8), 2, 2);
-  floor(g, 14, 14, M(tileC('#4a443f', '#3d3835'), 5, 5)); wall(g, 14, 4.4, .9, pl, 0, 0, -3.5); // wall with a window recess in the middle
+  floor(g, 14, 14, M(tileC('#4a443f', '#3d3835'), 5, 5)); wall(g, 5.4, 4.4, .9, pl, -4.3, 0, -3.5); wall(g, 5.4, 4.4, .9, pl, 4.3, 0, -3.5); wall(g, 3.2, .9, .9, pl, 0, 0, -3.5); wall(g, 3.2, .5, .9, pl, 0, 3.9, -3.5); // wall with a real window opening
   const sh = new THREE.Shape(); sh.moveTo(-1.6, 0); sh.lineTo(-1.6, 1.9); sh.absarc(0, 1.9, 1.6, Math.PI, 0, true); sh.lineTo(1.6, 0); sh.lineTo(-1.6, 0);
-  const hole = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: '#02030a' })); hole.position.set(0, .9, -3.02); g.add(hole);
+  
   part(g, rb(3.6, .22, 1.0, .04), stone, 0, .82, -3.3, { px: 2.2 }); for (let i = -4; i <= 4; i++) part(g, cylG(.028, .028, 3.2, 8), toon('#2c2c34'), i * .36, 2.5, -3.08, { px: 1.8 }); for (const y of [1.4, 2.6, 3.6]) part(g, rb(3.3, .05, .06, .01), toon('#2c2c34'), 0, y, -3.08, { px: 1.4 });
   // frame arch
   const fr = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: false }), toon('#6a5a46')); fr.scale.set(1.14, 1.06, 1); fr.position.set(0, .88, -3.36); fr.renderOrder = -1; g.add(fr);

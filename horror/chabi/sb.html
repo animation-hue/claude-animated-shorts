@@ -1,0 +1,68 @@
+<!doctype html><meta charset="utf8"><body style="margin:0;background:#0d0f18;position:relative;font-family:'Noto Sans Devanagari',sans-serif">
+<script type="importmap">{"imports":{"three":"/sample/node_modules/three/build/three.module.js","three/addons/":"/sample/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { BG } from './bg.js';
+import { PROPS } from './props.js';
+import { buildCast, skeleton, setExpr, CAST, RES } from './c3d.js';
+import { SCENES, STAGE, NAMES } from './shots.js';
+const Q=new URLSearchParams(location.search);const SC=+Q.get('scene')||1,PG=+Q.get('page')||0,PER=+Q.get('per')||18;
+const all=SCENES[SC-1].shots;const shots=all.slice(PG*PER,PG*PER+PER);
+const COLS=3,CW=640,CH=360,TH=104,CELL=CH+TH,rows=Math.ceil(shots.length/COLS),W=COLS*CW,H=rows*CELL+70;
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;document.body.appendChild(cv);
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.setScissorTest(true);R.setClearColor('#05060b');R.setViewport(0,0,W,H);R.setScissor(0,0,W,H);R.clear();RES.set(CW,CH);
+const locs={},chars={};const loc=n=>locs[n]||(locs[n]=BG[n]());
+const ch=n=>chars[n]||(chars[n]=n==='skeleton'?skeleton():buildCast(n));
+const AS=CW/CH,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const hp=G=>{const v=V(0,0,0);(G.userData.J.head||G.userData.J.hm).getWorldPosition(v);return v;};
+const angTo=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
+function lerpA(a,b,t){let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t;}
+function build(s){
+ const sc=new THREE.Scene();const added=[];const add=o=>{sc.add(o);added.push(o);return o;};
+ let d=null;if(s.loc){d=loc(s.loc);add(d.g);sc.background=new THREE.Color(d.sky);if(d.fog)sc.fog=new THREE.Fog(...d.fog);sc.add(new THREE.AmbientLight(d.amb[0],d.amb[1]));const sn=new THREE.DirectionalLight(d.sun[0],d.sun[1]);sn.position.set(...d.sun[2]);sc.add(sn);}else sc.background=new THREE.Color('#000');
+ const cs={};const st=STAGE[s.loc]||{};
+ const list=(s.c||'').split(',').filter(Boolean);
+ for(const it of list){const [k,ex='neutral',tk]=it.split(':');const name=NAMES[k];const G=ch(name);const p=st[name]||[0,0,0,0];
+  G.position.set(p[0],p[1],p[2]);G.rotation.set(p[4]||0,p[3]||0,p[5]||0);
+  const talk=(s.sp===k)?.7:(tk?+tk:0);
+  if(name!=='skeleton'){if(s.poss&&name==='rohit'){setExpr(G,ex,talk,Object.assign(CAST.rohit(),{eyes:'white',blush:false}));}else setExpr(G,ex,talk,G.userData.o);}
+  add(G);G.updateMatrixWorld(true);cs[k]=G;}
+ for(const p of (s.p||[])){const o=PROPS[p.n]();o.position.set(...p.p);o.scale.setScalar(p.s||1);o.rotation.set(p.rx||0,p.ry||0,p.rz||0);add(o);}
+ // camera
+ const cam=new THREE.PerspectiveCamera(30,AS,.05,300);const f=(s.f||'').split(',').filter(Boolean);
+ const place=(c,l,fov)=>{cam.fov=fov;cam.position.copy(c);cam.lookAt(l);cam.updateProjectionMatrix();};
+ const Hd=k=>cs[k]?.userData.Hd||.27;
+ if(s.cam){place(V(...s.cam.p),V(...s.cam.l),s.cam.f||34);}
+ else if(s.type==='CU'||s.type==='MS'||s.type==='EYE'){const k=f[0],G=cs[k],h=hp(G),Rd=Hd(k);const fh=s.type==='CU'?4.4*Rd:s.type==='MS'?7.2*Rd:1.7*Rd;
+   const cy=s.type==='CU'?h.y-.3*Rd:s.type==='MS'?h.y-2.3*Rd:h.y;const fov=26,dist=fh/2/Math.tan(fov*Math.PI/360);
+   const a=G.rotation.y+(s.ang||0)*Math.PI/180,el=(s.el||0)*Math.PI/180;const dir=V(Math.sin(a)*Math.cos(el),Math.sin(el),Math.cos(a)*Math.cos(el));
+   const c=V(h.x,cy,h.z);place(c.clone().addScaledVector(dir,dist),c,fov);}
+ else if(s.type==='TWO'||s.type==='OTS'){const [k1,k2]=f;const A=cs[k1],B=cs[k2];const ha=hp(A),hb=hp(B);const Rd=Hd(k1);
+   A.rotation.y=lerpA(A.rotation.y,angTo(ha,hb),.4);B.rotation.y=lerpA(B.rotation.y,angTo(hb,ha),.4);A.updateMatrixWorld(true);B.updateMatrixWorld(true);
+   const mid=ha.clone().add(hb).multiplyScalar(.5);const sep=Math.hypot(ha.x-hb.x,ha.z-hb.z);const fw=sep+5.4*Rd,fh=Math.max(fw/AS,4.6*Rd);const fov=30,dist=fh/2/Math.tan(fov*Math.PI/360);
+   const ab=V(hb.x-ha.x,0,hb.z-ha.z).normalize();let perp=V(-ab.z,0,ab.x);const ref=d?V(...d.cam.p).sub(mid):V(0,0,1);if(perp.dot(ref)<0)perp.negate();
+   const c=mid.clone().add(V(0,-.35*Rd,0));place(c.clone().addScaledVector(perp,dist),c,fov);}
+ else if(d){const z=s.zoom||0;const p=V(...d.cam.p),l=V(...d.cam.l);place(p.clone().lerp(l,z),l,d.cam.f);}
+ else place(V(0,0,5),V(0,0,0),30);
+ // soft face/key light travelling with the camera
+ const kl=new THREE.PointLight('#ffe2b8',s.type==='PROP'?3.2:2.0,9,1.4);kl.position.copy(cam.position).add(V(0,.5,0));sc.add(kl);
+ return {sc,cam,added};
+}
+const tc=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+const T=document.createElement('div');T.style.cssText=`position:absolute;left:0;top:0;width:${W}px;height:${H}px;color:#e8e4f0`;document.body.appendChild(T);
+const mk=(css,txt)=>{const d=document.createElement('div');d.style.cssText='position:absolute;'+css;if(txt!=null)d.textContent=txt;T.appendChild(d);return d;};
+mk(`left:0;top:12px;width:${W}px;text-align:center;font:700 32px sans-serif;color:#ffd98a`,`CHABI WALI CHUDAIL · STORYBOARD · SCENE ${SC}: ${SCENES[SC-1].title} (${tc(SCENES[SC-1].t0)}–${tc(SCENES[SC-1].t1)})  ·  page ${PG+1}`);
+shots.forEach((s,i)=>{
+ const col=i%COLS,row=Math.floor(i/COLS),x=col*CW,y=70+row*CELL;
+ if(s.type==='CARD'){/* black card */ R.setViewport(x,H-y-CH,CW,CH);R.setScissor(x,H-y-CH,CW,CH);R.setClearColor('#000');R.clear();R.setClearColor('#05060b');
+   mk(`left:${x}px;top:${y+CH/2-24}px;width:${CW}px;text-align:center;font:700 40px sans-serif;color:#c9b88a`,s.card);}
+ else{const {sc,cam,added}=build(s);R.setViewport(x,H-y-CH,CW,CH);R.setScissor(x,H-y-CH,CW,CH);R.render(sc,cam);}
+ if(s.flash)mk(`left:${x+CW-92}px;top:${y+8}px;background:#c4161c;color:#fff;font:700 15px sans-serif;padding:2px 8px;border-radius:3px`,'SCARE');
+ mk(`left:${x}px;top:${y}px;width:${CW}px;height:${CH}px;border:2px solid #20243a;box-sizing:border-box`);
+ const g=mk(`left:${x+CW/2}px;top:${y}px;width:1px;height:${CH}px;background:rgba(255,230,140,.10)`);
+ mk(`left:${x+6}px;top:${y+6}px;background:rgba(0,0,0,.65);padding:2px 8px;font:700 17px sans-serif;color:#ffd98a;border-radius:3px`,`${s.n}  ${s.type}${s.f?' · '+s.f.split(',').map(k=>NAMES[k]).join('+'):''}`);
+ mk(`left:${x+6}px;top:${y+CH+4}px;font:600 14px sans-serif;color:#7fb0ff`,`${tc(s.t)} · ${s.dur}s · ${s.loc||'black'}`);
+ mk(`left:${x+6}px;top:${y+CH+24}px;width:${CW-12}px;font:500 16px/1.35 'Noto Sans Devanagari',sans-serif;color:#eee;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden`,s.line);
+});
+window.__ready=true;
+</script>
