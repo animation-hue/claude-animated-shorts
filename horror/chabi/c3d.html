@@ -4,13 +4,13 @@
 import * as THREE from 'three';
 import { buildCast, skeleton, setExpr, lantern, RES, toon, part } from './c3d.js';
 const Q=new URLSearchParams(location.search),M=Q.get('m')||'lineup';
-const NAMES=['aman','rohit','bholu','chudail','skeleton'];
+const NAMES=['aman','rohit','bholu','chudail','skeleton'];const EX={bholu:'grim',chudail:'creepy'};
 const TITLE={aman:'AMAN RATHORE, 24',rohit:'ROHIT, 24',bholu:'BHOLU KAKA, 70',chudail:'CHABI WALI CHUDAIL (SAVITRI)',skeleton:'SAVITRI\'S SKULL & BONES (tehkhana)'};
 let W=2800,H=1200,cols=5,rows=1;
 const cells=[];
-if(M==='lineup'){W=2800;H=1240;NAMES.forEach((n,i)=>cells.push({n,x:i*560,y:90,w:560,h:1060,mode:'full',expr:n==='chudail'?'creepy':'happy',view:0.25}));}
-if(M==='turn'){const vs=[0,.7,1.5708,3.1416],vl=['FRONT','3/4','SIDE','BACK'];W=1760;H=5*700+80;NAMES.forEach((n,r)=>vs.forEach((v,k)=>cells.push({n,x:k*440,y:80+r*700,w:440,h:700,mode:'full',expr:n==='chudail'?'creepy':'neutral',view:v,lab:k===0?TITLE[n]:'',lab2:vl[k]})));}
-if(M==='faces'){const ex=['neutral','happy','worry','scared','scream','talk'];W=ex.length*340;H=5*340+80;NAMES.forEach((n,r)=>ex.forEach((e,k)=>cells.push({n,x:k*340,y:80+r*340,w:340,h:340,mode:'face',expr:n==='chudail'&&e==='happy'?'creepy':e,view:0,grid:true,lab2:r===0?e:''})));}
+if(M==='lineup'){W=2800;H=1240;NAMES.forEach((n,i)=>cells.push({n,x:i*560,y:90,w:560,h:1060,mode:'full',expr:EX[n]||'happy',view:0.25}));}
+if(M==='turn'){const vs=[0,.7,1.5708,3.1416],vl=['FRONT','3/4','SIDE','BACK'];W=1760;H=5*700+80;NAMES.forEach((n,r)=>vs.forEach((v,k)=>cells.push({n,x:k*440,y:80+r*700,w:440,h:700,mode:'full',expr:EX[n]||'neutral',view:v,lab:k===0?TITLE[n]:'',lab2:vl[k]})));}
+if(M==='faces'){const ex=['neutral','happy','worry','scared','scream','talk'];const SC={bholu:{neutral:'grim',happy:'grim'},chudail:{neutral:'creepy',happy:'creepy'}};W=ex.length*340;H=5*340+80;NAMES.forEach((n,r)=>ex.forEach((e,k)=>cells.push({n,x:k*340,y:80+r*340,w:340,h:340,mode:'face',expr:(SC[n]&&SC[n][e])||e,view:0,grid:true,lab2:r===0?e:''})));}
 if(M==='lantern'){W=2400;H=1300;cells.push({n:'bholu',x:0,y:90,w:600,h:1060,mode:'full',expr:'neutral',view:.5,lan:1,lab:'BHOLU KAKA + LANTERN (day-lit)'},{n:'bholu',x:600,y:90,w:600,h:1060,mode:'full',expr:'worry',view:-.4,lan:1,dark:1,lab:'AT NIGHT (lantern is the key light)'},{n:'bholu',x:1200,y:90,w:600,h:600,mode:'face',expr:'worry',view:0,lan:1,dark:1,grid:1,lab:'FACE IN LANTERN LIGHT'},{n:'prop',x:1800,y:90,w:600,h:600,mode:'prop',lab:'THE LANTERN (hero prop)'},{n:'prop',x:1800,y:690,w:600,h:460,mode:'prop',dark:1,lab:'LIT, IN THE DARK'});}
 const cv=document.createElement('canvas');cv.width=W;cv.height=H;document.body.appendChild(cv);
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.setScissorTest(true);
@@ -28,8 +28,8 @@ for(const c of cells){
   obj=get(c.n);obj.removeFromParent();sc.add(obj);obj.rotation.y=c.view||0;
   if(c.n!=='skeleton')setExpr(obj,c.expr==='talk'?'neutral':c.expr,c.expr==='talk'?.7:0);
   if(obj.userData.lan){const lu=obj.userData.lan.userData;lu.light.intensity=c.dark?1.7:0;lu.glow.visible=!!c.dark;}
-  if(c.mode==='full'){const tall=c.n==='skeleton'?1.95:2.12;const d=(tall*1.04/2)/Math.tan(11*Math.PI/180);const aspect=c.w/c.h;const need=Math.max(d,((c.lan?2.0:1.45)/2/aspect)/Math.tan(11*Math.PI/180));cam.position.set(0,tall/2+.02,need);cam.lookAt(0,tall/2+.02,0);}
-  else{const hp=new THREE.Vector3();obj.userData.J.head.getWorldPosition(hp);const Hd=obj.userData.Hd;const fr={aman:[3.0,.1],rohit:[3.15,.2],bholu:[3.25,.3],chudail:[2.95,.05],skeleton:[2.6,-.05]}[c.n];const vis=Hd*fr[0];const d=(vis/2)/Math.tan(11*Math.PI/180);cam.position.set(0,hp.y+Hd*fr[1],d);cam.lookAt(0,hp.y+Hd*fr[1],0);}
+  if(c.mode==='full'){const tall={skeleton:1.95,chudail:2.3,bholu:2.15}[c.n]||2.12;const d=(tall*1.04/2)/Math.tan(11*Math.PI/180);const aspect=c.w/c.h;const need=Math.max(d,((c.lan?2.0:1.45)/2/aspect)/Math.tan(11*Math.PI/180));cam.position.set(0,tall/2+.02,need);cam.lookAt(0,tall/2+.02,0);}
+  else{const hp=new THREE.Vector3();obj.userData.J.head.getWorldPosition(hp);const Hd=obj.userData.Hd;const fr={aman:[3.0,.1],rohit:[3.15,.2],bholu:[3.25,.3],chudail:[2.95,.05],skeleton:[3.1,-.22]}[c.n];const vis=Hd*fr[0];const d=(vis/2)/Math.tan(11*Math.PI/180);cam.position.set(0,hp.y+Hd*fr[1],d);cam.lookAt(0,hp.y+Hd*fr[1],0);}
   
  }
  RES.set(c.w,c.h);cam.updateProjectionMatrix();
