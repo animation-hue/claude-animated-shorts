@@ -21,7 +21,7 @@ const PL=[['chest_dusty','CHEST (dusty, locked)'],['chest_clean','CHEST (wiped)'
 if(M==='props'){W=2800;H=4*520+80;PL.forEach(([p,l],i)=>cells.push({k:'prop',n:p,x:(i%5)*560,y:80+Math.floor(i/5)*520,w:560,h:520,lab:l}));}
 
 const SH=M==='storyA'?SA:M==='storyB'?SB:null;
-if(SH){const cols=3,cw=640,chh=360,cap=150;const rows=Math.ceil(SH.length/cols);W=cols*cw;H=70+rows*(chh+cap);SH.forEach((s,i)=>cells.push({k:'shot',s,x:(i%cols)*cw,y:70+Math.floor(i/cols)*(chh+cap),w:cw,h:chh,cap}));}
+if(SH){const cols=M==='storyA'?4:3,cw=640,chh=360,cap=150;const rows=Math.ceil(SH.length/cols);W=cols*cw;H=70+rows*(chh+cap);SH.forEach((s,i)=>cells.push({k:'shot',s,x:(i%cols)*cw,y:70+Math.floor(i/cols)*(chh+cap),w:cw,h:chh,cap}));}
 const cv=document.createElement('canvas');cv.width=W;cv.height=H;document.body.appendChild(cv);
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.setScissorTest(true);R.shadowMap.enabled=false;
 const cache={};const get=n=>cache[n]||(cache[n]=build(n));
