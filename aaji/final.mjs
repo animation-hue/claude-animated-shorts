@@ -1,0 +1,11 @@
+import {SCENES,VO,FPS} from './timeline.js';import {execSync} from 'child_process';
+const d='/home/user/claude-animated-shorts/aaji';
+let cmd=`ffmpeg -y -loglevel error`;const sc=Object.keys(SCENES);
+sc.forEach(s=>cmd+=` -framerate ${FPS} -i ${d}/frames/${s}/f%05d.jpg`);
+cmd+=` -i ${d}/audio/mx_music_sfx.wav`;VO.forEach(([f])=>cmd+=` -i ${d}/audio/${f}.mp3`);
+const v=sc.map((_,i)=>`[${i}:v]`).join('')+`concat=n=${sc.length}:v=1:a=0[v]`;
+const base=sc.length+1;
+const vo=VO.map(([,t],i)=>`[${base+i}:a]adelay=${Math.round(t*1000)}|${Math.round(t*1000)}[v${i}]`).join(';');
+const fc=`${v};${vo};${VO.map((_,i)=>`[v${i}]`).join('')}amix=inputs=${VO.length}:normalize=0,pan=stereo|c0=c0|c1=c0,asplit=2[vomix][vosc];[${sc.length}:a]volume=.7[mus];[mus][vosc]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=400[duck];[duck][vomix]amix=inputs=2:normalize=0,alimiter=limit=.95,apad[aout]`;
+cmd+=` -filter_complex "${fc}" -map "[v]" -map "[aout]" -t 57 -c:v libx264 -pix_fmt yuv420p -crf 17 -preset medium -r ${FPS} -c:a aac -b:a 192k -movflags +faststart ${d}/video/Aaji_ka_Achaar_FINAL_1920x1080.mp4`;
+execSync(cmd,{stdio:'inherit'});console.log('final ok');
