@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf8"><body style="margin:0;background:#1d1410;position:relative;font-family:sans-serif">
+<script type="importmap">{"imports":{"three":"/sample/node_modules/three/build/three.module.js","three/addons/":"/sample/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { build, setExpr, RES } from './lib.js';
+import { PROPS } from './props.js';
+import { BG } from './bgs.js';
+const Q=new URLSearchParams(location.search),M=Q.get('m')||'lineup';
+const NAMES=['madhvi','maa','aaji','customer','helper'];
+const TITLE={madhvi:'MADHVI, 24 (hero)',maa:'MAA (Madhvi\'s mother)',aaji:'AAJI, young (flashback)',customer:'CUSTOMER',helper:'TRACTOR HELPER'};
+const ROLE={madhvi:'mustard kurta, pink dupatta, braid',maa:'green saree, bun, bangles',aaji:'rust saree, side bun, gajra',customer:'blue kurta, cream cap',helper:'green tee, red cap'};
+let W=2800,H=1100;const cells=[];const BGN=['old_room_chest','old_room_window','flashback_kitchen','farm_field','farm_stations','golden_shop'];
+const BGT={old_room_chest:'1  OLD ROOM - CHEST CORNER (0:00-0:07 hook)',old_room_window:'2  OLD ROOM - WINDOW SIDE (0:07-0:28 story)',flashback_kitchen:'3  FLASHBACK KITCHEN (0:12-0:20)',farm_field:'4  FARM FIELD - SOWING (0:20-0:28)',farm_stations:'5  FARM STATIONS - KOLHU, GHANI, ACHAAR (0:28-0:36 gameplay)',golden_shop:'6  GOLDEN HOUR FARM + LITTLE SHOP (0:36-0:42 end)'};
+if(M==='lineup'){W=2800;H=1000;NAMES.forEach((n,i)=>cells.push({k:'ch',n,x:i*560,y:90,w:560,h:830,expr:n==='helper'?'cheer':'happy',view:.3}));}
+if(M==='turn'){const vs=[0,.7,1.5708,3.1416],vl=['FRONT','3/4','SIDE','BACK'];const T3=['madhvi','maa','aaji'];W=1760;H=3*700+80;T3.forEach((n,r)=>vs.forEach((v,k)=>cells.push({k:'ch',n,x:k*440,y:80+r*700,w:440,h:700,expr:'neutral',view:v,lab:k===0?TITLE[n]:'',lab2:vl[k]})));}
+if(M==='faces'){const ex=['neutral','happy','curious','tear','shy','talk','cheer','sneeze','proud'];W=ex.length*300;H=3*300+80;['madhvi','maa','aaji'].forEach((n,r)=>ex.forEach((e,k)=>cells.push({k:'face',n,x:k*300,y:80+r*300,w:300,h:300,expr:e,grid:1,lab2:r===0?e:''})));}
+if(M==='bgs'){W=2700;H=1500;BGN.forEach((b,i)=>cells.push({k:'bg',n:b,x:(i%3)*900,y:70+Math.floor(i/3)*740,w:900,h:740,lab:BGT[b]}));}
+if(M==='bgcast'){W=2700;H=1500;const C={old_room_chest:[['madhvi',-1.0,0,.9,.9]],old_room_window:[['madhvi',-.6,0,.4,.2],['maa',.8,0,.4,-.2]],flashback_kitchen:[['aaji',-.3,0,-.4,.1]],farm_field:[['madhvi',-.6,.1,.5,.3],['maa',3.0,0,-1.4,-.5]],farm_stations:[['madhvi',-4.4,0,2.0,.2],['helper',-7.4,.7,.6,.6],['customer',7.6,0,3.0,-.3]],golden_shop:[['madhvi',-1.4,0,1.0,.2],['maa',1.6,0,.6,-.3]]};BGN.forEach((b,i)=>cells.push({k:'bg',n:b,cast:C[b],x:(i%3)*900,y:70+Math.floor(i/3)*740,w:900,h:740,lab:BGT[b]+'  +  cast'}));}
+const PL=[['chest_dusty','CHEST (dusty, locked)'],['chest_clean','CHEST (wiped)'],['chest_open','CHEST OPEN (sarees, lamp, notebook)'],['notebook','NOTEBOOK (tied with string)'],['notebook_open','NOTEBOOK PAGE (chilli + oil stain)'],['lamp','BRASS LAMP'],['sarees','FOLDED SAREES'],['tea_tray','TEA TRAY (2 cups)'],['sapling','SUGARCANE SAPLING'],['watering_can','WATERING CAN'],['kolhu','KOLHU (cane press)'],['ghani','GHANI (oil press)'],['achaar_pot','ACHAAR POT'],['jar','FINISHED JAR'],['chilli_mat','CHILLIES DRYING'],['sunflower','SUNFLOWER'],['coin','COIN + XP STAR'],['tractor','TRACTOR'],['frame','FRAMED RECIPE PAGE'],['chhipkali','CHHIPKALI (lizard)']];
+if(M==='props'){W=2800;H=4*520+80;PL.forEach(([p,l],i)=>cells.push({k:'prop',n:p,x:(i%5)*560,y:80+Math.floor(i/5)*520,w:560,h:520,lab:l}));}
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;document.body.appendChild(cv);
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);R.setScissorTest(true);R.shadowMap.enabled=false;
+const cache={};const get=n=>cache[n]||(cache[n]=build(n));
+function lights(sc,o={}){sc.add(new THREE.AmbientLight(o.warm?'#ffe3c0':'#fff0dc',o.amb==null?.9:o.amb));const k=new THREE.DirectionalLight(o.sun||'#fff3dc',o.sunI||2.3);k.position.set(2.5,4,4);sc.add(k);const r=new THREE.DirectionalLight('#ffd9a0',.9);r.position.set(-3,2,-3);sc.add(r);}
+for(const c of cells){
+ const sc=new THREE.Scene();let bg='#f3e2c0';const cam=new THREE.PerspectiveCamera(22,c.w/c.h,.1,200);let obj=null;
+ if(c.k==='ch'){sc.background=new THREE.Color(bg);lights(sc);const fl=new THREE.Mesh(new THREE.CircleGeometry(.8,32),new THREE.MeshBasicMaterial({color:'#dcc79a'}));fl.rotation.x=-Math.PI/2;fl.position.y=.002;sc.add(fl);
+  obj=get(c.n);obj.removeFromParent();sc.add(obj);obj.rotation.y=c.view||0;setExpr(obj,c.expr==='talk'?'neutral':c.expr,0);const tall=obj.userData.height+.1;const d=(tall*1.0/2)/Math.tan(11*Math.PI/180);const need=Math.max(d,((1.15)/2/(c.w/c.h))/Math.tan(11*Math.PI/180));cam.position.set(0,tall/2,need);cam.lookAt(0,tall/2,0);}
+ else if(c.k==='face'){sc.background=new THREE.Color(bg);lights(sc);obj=get(c.n);obj.removeFromParent();sc.add(obj);obj.rotation.y=0;setExpr(obj,c.expr==='talk'?'neutral':c.expr,c.expr==='talk'?.7:0);const hp=new THREE.Vector3();obj.userData.head.getWorldPosition(hp);cam.fov=20;cam.updateProjectionMatrix();const vis=obj.userData.hh*2.15;const d=(vis/2)/Math.tan(10*Math.PI/180);cam.position.set(0,hp.y,d);cam.lookAt(0,hp.y,0);}
+ else if(c.k==='prop'){sc.background=new THREE.Color(bg);lights(sc);obj=PROPS[c.n]();sc.add(obj);const bb=new THREE.Box3().setFromObject(obj);const ctr=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());obj.rotation.y=.55;const bb2=new THREE.Box3().setFromObject(obj);const ct=bb2.getCenter(new THREE.Vector3()),s2=bb2.getSize(new THREE.Vector3());const fit=Math.max(s2.y/1.0,s2.x/(c.w/c.h)/1.0,s2.z*.6)*1.25;const d=(fit/2)/Math.tan(11*Math.PI/180);cam.position.set(ct.x,ct.y+s2.y*.18+.05,ct.z+d);cam.lookAt(ct.x,ct.y,ct.z);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.MeshBasicMaterial({color:'#dcc79a'}));fl.rotation.x=-Math.PI/2;fl.position.y=-.002;sc.add(fl);}
+ else if(c.k==='bg'){obj=BG[c.n]();const u=obj.userData;bg=u.bg;sc.background=new THREE.Color(bg);if(u.outdoor){sc.fog=new THREE.Fog(bg,25,60);}lights(sc,u);sc.add(obj);
+  if(!u.outdoor){const pl=new THREE.PointLight('#ffcf8a',6,14);pl.position.set(-1.5,2.6,-1);sc.add(pl);}
+  cam.fov=u.cam.f;cam.position.set(...u.cam.p);cam.lookAt(...u.cam.l);
+  if(c.cast){for(const [n,x,y,z,ry] of c.cast){const p=build(n);p.position.set(x,y,z);p.rotation.y=ry;setExpr(p,n==='madhvi'?'happy':'happy',0);sc.add(p);}}}
+ RES.set(c.w,c.h);cam.aspect=c.w/c.h;cam.updateProjectionMatrix();
+ R.setViewport(c.x,H-c.y-c.h,c.w,c.h);R.setScissor(c.x,H-c.y-c.h,c.w,c.h);R.setClearColor(bg);R.clear();R.render(sc,cam);
+ if(c.k==='ch'||c.k==='face')obj.removeFromParent();
+}
+const T=document.createElement('div');T.style.cssText='position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px;pointer-events:none;color:#3a2412;font-weight:bold';document.body.appendChild(T);
+const mk=(css,txt)=>{const d=document.createElement('div');d.style.cssText='position:absolute;'+css;if(txt)d.textContent=txt;T.appendChild(d);return d;};
+const head={lineup:"AAJI KA ACHAAR - CAST LINE-UP (box-shaped characters, preview only)",turn:'TURNAROUNDS - FRONT / 3-4 / SIDE / BACK',faces:'FACE SHEET - centred head, symmetric grid, expressions',bgs:'BACKGROUNDS (empty) - box-shaped sets, preview only',bgcast:'BACKGROUNDS WITH CAST - scale check',props:'ELEMENTS / PROPS - box-shaped, preview only'}[M];
+mk('left:0;top:0;width:100%;height:70px;background:#2b1c14');mk('left:0;top:14px;width:100%;text-align:center;font-size:38px;color:#ffd98a',head);
+for(const c of cells){
+ if(c.lab)mk(`left:${c.x+10}px;top:${c.y+10}px;font-size:${M==='props'?22:M==='turn'?20:26}px;background:rgba(255,246,222,.85);padding:3px 8px;border-radius:4px;max-width:${c.w-40}px`,c.lab);
+ if(M==='lineup')mk(`left:${c.x}px;top:${c.y+c.h+8}px;width:${c.w}px;text-align:center;font-size:26px;color:#ffd98a`,TITLE[c.n]),mk(`left:${c.x}px;top:${c.y+c.h+42}px;width:${c.w}px;text-align:center;font-size:20px;color:#d8c49a;font-weight:normal`,ROLE[c.n]);
+ if(c.lab2)mk(`left:${c.x}px;top:${c.y+8}px;width:${c.w}px;text-align:center;font-size:20px;color:#6b4a2a`,c.lab2);
+ if(c.grid){mk(`left:${c.x+c.w/2}px;top:${c.y}px;width:1px;height:${c.h}px;background:rgba(120,70,20,.35)`);mk(`left:${c.x}px;top:${c.y+c.h*.5}px;width:${c.w}px;height:1px;background:rgba(120,70,20,.35)`);}
+ mk(`left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border:1px solid rgba(60,30,10,.35);box-sizing:border-box`);
+}
+if(M==='faces')['MADHVI','MAA','AAJI'].forEach((n,r)=>mk(`left:6px;top:${80+r*300+34}px;font-size:20px;color:#6b4a2a`,n));
+window.__ready=true;
+</script>
