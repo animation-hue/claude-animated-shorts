@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf8"><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"/sample/node_modules/three/build/three.module.js","three/addons/":"/sample/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { build, setExpr, RES } from './lib.js';
+import { PROPS } from './props.js';
+import { BG } from './bgs.js';
+import { SA, SB } from './story.js';
+const W=1920,H=1080;const SH={};[...SA,...SB].forEach(s=>SH[s.id]=s);
+const cv=document.createElement('canvas');cv.width=W;cv.height=H;document.body.appendChild(cv);
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);RES.set(W,H);R.autoClear=false;
+// overlay (text / end card) drawn on a 2D canvas, shown through an ortho pass
+const oc=document.createElement('canvas');oc.width=W;oc.height=H;const o2=oc.getContext('2d');const otex=new THREE.CanvasTexture(oc);
+const osc=new THREE.Scene(),ocam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);osc.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:otex,transparent:true,depthTest:false})));
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x),clamp=x=>Math.max(0,Math.min(1,x));
+function lights(sc,o={}){sc.add(new THREE.AmbientLight(o.warm?'#ffe3c0':'#fff0dc',o.amb==null?.9:o.amb));const k=new THREE.DirectionalLight(o.sun||'#fff3dc',o.sunI||2.3);k.position.set(2.5,4,4);sc.add(k);const r=new THREE.DirectionalLight('#ffd9a0',.9);r.position.set(-3,2,-3);sc.add(r);}
+let C=null;
+const E=(G,e,open=0)=>{const key=e+'|'+open;if(G.userData._k!==key){setExpr(G,e,open);G.userData._k=key;}};
+window.setup=(id,dur,extra)=>{
+ const s=SH[id];const sc=new THREE.Scene();const cam=new THREE.PerspectiveCamera(s.cam.f,W/H,.1,200);
+ const obj=BG[s.bg]();const u=obj.userData;sc.background=new THREE.Color(u.bg);if(u.outdoor)sc.fog=new THREE.Fog(u.bg,25,60);lights(sc,u);sc.add(obj);
+ if(!u.outdoor){const pl=new THREE.PointLight('#ffcf8a',6,14);pl.position.set(-1.5,2.6,-1);sc.add(pl);}
+ let lidG=null;obj.traverse(o=>{if(o.userData&&o.userData.lid&&!lidG)lidG=o;});
+ if(lidG&&s.hideChest)lidG.visible=false;else if(lidG&&s.lid!=null)lidG.userData.lid.rotation.x=-s.lid;
+ const props={};for(const [n,x,y,z,ry,s2] of (s.props||[])){const p=PROPS[n]();p.position.set(x,y,z);p.rotation.y=ry;p.scale.setScalar(s2);p.userData.base=[x,y,z,s2];sc.add(p);props[n]=p;}
+ const cast={};let head=null;const base={};
+ for(const [n,x,y,z,ry,ex,pose] of (s.cast||[])){const p=build(n);p.position.set(x,y,z);p.rotation.y=ry;p.userData.p0=[x,y,z];base[n]=ex||'happy';const J=p.userData.J;J.base={};if(pose){if(pose.lean)p.rotation.x=pose.lean;if(pose.armR){J.armR.rotation.x=pose.armR[0];J.armR.rotation.z+=pose.armR[1];}if(pose.armL){J.armL.rotation.x=pose.armL[0];J.armL.rotation.z+=pose.armL[1];}if(pose.elbowR!=null)J.elbowR.rotation.x=pose.elbowR;if(pose.head!=null)p.userData.head.rotation.x=pose.head;}
+  J.base={rx:J.armR.rotation.x,rz:J.armR.rotation.z,lx:J.armL.rotation.x,lz:J.armL.rotation.z,er:J.elbowR.rotation.x,hx:p.userData.head.rotation.x,hy:p.userData.head.rotation.y};
+  E(p,base[n],0);sc.add(p);cast[n]=p;if(s.cam.head===n)head=p;}
+ sc.updateMatrixWorld(true);
+ let p0,l0;const cm=s.cam;if(cm.head&&head){const hp=new THREE.Vector3();head.userData.head.getWorldPosition(hp);p0=[hp.x,hp.y+(cm.dy||0),hp.z+cm.d];l0=[hp.x,hp.y-.03,hp.z];}else{p0=cm.p;l0=cm.l;}
+ const motes=[];obj.traverse(o=>{if(o.userData&&o.userData.mote!=null)motes.push([o,o.position.clone()]);});
+ const steam=[];obj.traverse(o=>{if(o.material&&o.material.transparent&&o.material.opacity===.6)steam.push([o,o.position.clone()]);});
+ const dust=[];if(lidG)lidG.userData.lid.traverse(o=>{if(o.material&&o.material.transparent&&o.material.opacity>.8)dust.push(o);});
+ C={s,sc,cam,cast,props,base,p0,l0,motes,steam,dust,lidG,dur,extra:extra||{},fov:cm.f};
+};
+function overlay(a,draw){o2.clearRect(0,0,W,H);if(a>0.001){o2.globalAlpha=a;draw();o2.globalAlpha=1;}otex.needsUpdate=true;}
+window.frame=(t)=>{
+ const {s,sc,cam,cast,props,base,p0,l0,motes,steam,dust,lidG,dur,extra}=C;const u=clamp(t/dur);const id=s.id;
+ // camera: slow push-in
+ const k=.07*ease(u);cam.fov=C.fov;cam.updateProjectionMatrix();
+ cam.position.set(p0[0]+(l0[0]-p0[0])*k,p0[1]+(l0[1]-p0[1])*k,p0[2]+(l0[2]-p0[2])*k);cam.lookAt(...l0);
+ motes.forEach(([o,b],i)=>{o.position.set(b.x+.05*Math.sin(t*.7+i),b.y+.07*Math.sin(t*.9+i*1.7)-.03*t,b.z+.04*Math.cos(t*.6+i));});
+ steam.forEach(([o,b],i)=>{const ph=(t*.6+i*.33)%1;o.position.set(b.x,b.y+ph*.35,b.z);o.material.opacity=.6*(1-ph);});
+ // idle + talk + blink per character
+ let ci=0;for(const n in cast){const G=cast[n];const J=G.userData.J;const p=G.userData.p0;ci++;
+  G.position.y=p[1]+.012*Math.sin(t*2.2+ci);
+  let e=base[n],open=0;const tw=(extra.talk||{})[n];if(tw&&u>=tw[0]&&u<=tw[1]){open=[0,.35,.8][Math.floor(t*9+ci)%3];}
+  if(!open&&(t+ci*1.3)%3.4<.13)e='blink';
+  G.userData._ov={e,open};
+  J.armR.rotation.x=J.base.rx;J.armR.rotation.z=J.base.rz;J.armL.rotation.x=J.base.lx;J.armL.rotation.z=J.base.lz;J.elbowR.rotation.x=J.base.er;G.userData.head.rotation.x=J.base.hx+.02*Math.sin(t*1.7+ci);G.userData.head.rotation.y=J.base.hy;
+ }
+ const M=cast.madhvi,A=cast.aaji,Ma=cast.maa;const set=(G,e,o=0)=>{G.userData._ov={e,open:o};};
+ if(id==='1.2'){M.userData.J.armR.rotation.x=-1.1+.22*Math.sin(t*2*Math.PI*1.3);dust.forEach(d=>d.material.opacity=.85*(1-u));}
+ if(id==='1.4'){const e=u<.4?'neutral':u<.75?'sneeze':'happy';set(M,e);if(u>.4&&u<.7)M.userData.head.rotation.x=-.3*Math.sin((u-.4)/.3*Math.PI);}
+ if(id==='1.5'){lidG.userData.lid.rotation.x=-1.1*ease((u-.1)/.75);set(M,u<.6?'curious':'happy');M.userData.J.armR.rotation.x=-1.0+.12*Math.sin(t*5);}
+ if(id==='2.5b'){const J=A.userData.J;J.armR.rotation.x=-.9+.22*Math.sin(t*2*Math.PI*1.4);J.elbowR.rotation.x=-.5+.2*Math.sin(t*2*Math.PI*1.4+1);}
+ if(id==='2.6')set(A,'shy');
+ if(id==='2.4b')set(M,'tear');
+ if(id==='2.7')M.userData.head.rotation.y=.12*Math.sin(t*.9);
+ if(id==='2.8b'){set(M,'tear');Ma.userData.J.armL.rotation.x=-.7+.08*Math.sin(t*3);}
+ if(id==='2.9'){const J=M.userData.J;J.armR.rotation.x=-1.2+.25*Math.sin(t*2*Math.PI*1.2);const sp=props.sapling;if(sp){const b=sp.userData.base;sp.scale.setScalar(b[3]*(.5+.6*ease(u)));}}
+ if(id==='3.1'){M.userData.J.armR.rotation.x=-.8+.3*Math.sin(t*6);const sp=cam&&C.sc.children.length?null:null;}
+ if(id==='3.2'||id==='3.3'||id==='3.4'){M.userData.J.armR.rotation.x=-.8+.4*Math.sin(t*2*Math.PI*1.5);}
+ if(id==='3.5'){const c=props.coin;if(c){const b=c.userData.base;c.position.y=b[1]+.7*ease(u);c.rotation.y=t*4;}cast.helper.userData.J.armR.rotation.z=cast.helper.userData.J.base.rz+.35*Math.sin(t*9);cast.customer.userData.J.armL.rotation.x=-.7;}
+ if(id==='4.1'){const j=props.jar;if(j){const b=j.userData.base;j.position.y=b[1]+.15*ease(u*1.6);}}
+ if(id==='4.4'){M.userData.head.rotation.x=-.4*ease(u*1.8);}
+ for(const n in cast){const o=cast[n].userData._ov;E(cast[n],o.e,o.open);}
+ // overlay
+ const f=u<.15?u/.15:u>.85?(1-u)/.15:1;
+ if(s.txt){overlay(f,()=>{o2.font='bold 62px sans-serif';o2.textAlign='center';o2.shadowColor='#000';o2.shadowBlur=14;o2.fillStyle='#fff6d6';o2.fillText(s.txt,W/2,H-110);});}
+ else if(s.endcard){overlay(ease(u*2),()=>{o2.fillStyle='rgba(40,20,5,.55)';o2.fillRect(0,0,W,H);
+  const x=W/2-460,y=220,w=920,h=200;o2.fillStyle='#fff1c4';o2.strokeStyle='#8a5a33';o2.lineWidth=10;o2.beginPath();o2.roundRect(x,y,w,h,30);o2.fill();o2.stroke();
+  o2.font='bold 96px sans-serif';o2.textAlign='center';o2.fillStyle='#8a3a14';o2.fillText("Madhvi's Pickle Farm",W/2,y+128);
+  o2.font='bold 56px sans-serif';o2.fillStyle='#fff6d6';o2.shadowColor='#000';o2.shadowBlur=10;o2.fillText('Grow it. Press it. Jar it.',W/2,y+h+110);o2.shadowBlur=0;
+  const bw=520,bh=110,bx=W/2-bw/2,by=y+h+170;o2.fillStyle='#e8512a';o2.strokeStyle='#fff1c4';o2.lineWidth=8;o2.beginPath();o2.roundRect(bx,by,bw,bh,55);o2.fill();o2.stroke();o2.fillStyle='#fff';o2.font='bold 60px sans-serif';o2.fillText('Coming soon',W/2,by+76);
+  for(let i=0;i<14;i++){const ph=(t*.7+i*.37)%1,sx=300+((i*389)%1320),sy=160+((i*211)%700)-ph*60,sz=14+10*Math.sin(ph*Math.PI);o2.fillStyle='#fff3a8';o2.save();o2.translate(sx,sy);o2.rotate(Math.PI/4);o2.globalAlpha=Math.sin(ph*Math.PI);o2.fillRect(-sz/2,-sz/2,sz,sz);o2.restore();}});}
+ else overlay(0,()=>{});
+ R.clear();R.render(sc,cam);R.render(osc,ocam);
+};
+window.__ready=true;
+window.frameData=(q=.9)=>cv.toDataURL('image/jpeg',q);
+</script>
