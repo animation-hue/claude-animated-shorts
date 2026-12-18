@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000">
+<script src="loc3.js"></script><script>
+const H=CHHAT_HELPERS,cv=document.createElement('canvas');cv.width=1920;cv.height=1080;document.body.appendChild(cv);const c=cv.getContext('2d');
+c.fillStyle=H.lg(c,0,0,0,1080,[[0,'#9aa8b6'],[1,'#d4d6d0']]);c.fillRect(0,0,1920,1080);
+const T=['mother','father','child','sister','elder','uncle'];
+T.forEach((t,i)=>{CHHAT_STATUE(c,160+i*320,500,.62,{type:t});CHHAT_STATUE(c,160+i*320,1000,.62,{type:t,back:true});
+c.fillStyle='#1a1a2a';c.font='bold 26px sans-serif';c.textAlign='center';c.fillText(t.toUpperCase()+' (front)',160+i*320,40);});
+c.fillStyle='#1a1a2a';c.fillText('BACK VIEWS',960,540);
+</script>
