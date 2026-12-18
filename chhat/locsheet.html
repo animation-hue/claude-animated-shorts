@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000">
+<script src="loc2.js"></script><script>
+const l=new URLSearchParams(location.search).get('l');
+try{const cv=CHHAT_LOCS[l]();document.body.appendChild(cv);}catch(e){console.log('ERR '+e.stack);}
+</script>
