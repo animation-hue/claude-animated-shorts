@@ -143,3 +143,5 @@ const EXTRA = [
   s = by(67); s.chars[0].face = { x: 960, y: 560, r: 230 };
 })();
 (function(){const s=SHOTS.find(x=>x.id===39);s.fx=(s.fx||[]).concat(['tint:40,0,10,.28']);})();
+(function(){const s=SHOTS.find(x=>x.id===67);s.chars[0].face={x:960,y:450,r:290};})();
+(function(){const c=SHOTS.find(x=>x.id===67).chars[0];c.pose={expr:'scream',headTilt:0};c.rot=180;c.face={x:960,y:560,r:330};})();
