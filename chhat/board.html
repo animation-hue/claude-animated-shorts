@@ -46,6 +46,9 @@ function fx(c, f) {
   if (t === 'claws') { c.strokeStyle = 'rgba(200,0,20,.9)'; c.lineWidth = 14; c.lineCap = 'round'; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(300 + i * 110, 150); c.quadraticCurveTo(520 + i * 160, 500, 1100 + i * 140, 960); c.stroke(); } c.fillStyle = 'rgba(160,0,10,.25)'; c.fillRect(0, 0, 1920, 1080); }
   if (t === 'arm') { c.save(); c.translate(960, 560); c.rotate(-.12); poly(c, [[-760, -140], [700, -190], [760, 150], [-700, 200]], '#c98a5c', INK, 10); c.strokeStyle = '#7a1018'; c.lineWidth = 10; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-180 + i * 70, -60); c.lineTo(-120 + i * 70, 90); c.stroke(); } for (let i = 0; i < 7; i++) { c.fillStyle = '#a01428'; c.beginPath(); c.ellipse(250 + i * 45, 20 + (i % 2) * 22, 14, 9, 0, 0, 6.3); c.fill(); } c.restore(); }
   if (t === 'statueturn') { c.fillStyle = '#05050a'; ell(c, 1060, 330, 24, 18, '#05050a'); ell(c, 1000, 330, 24, 18, '#05050a'); }
+  if (t === 'title') { c.save(); c.textAlign = 'left'; c.lineJoin = 'round'; c.font = 'bold 150px Liberation Sans, sans-serif'; c.lineWidth = 22; c.strokeStyle = '#05050a'; c.fillStyle = '#fff';
+    ['CHHAT PAR', '6 MURTIYAN'].forEach((l, i) => { c.strokeText(l, 800, 690 + i * 140); c.fillText(l, 800, 690 + i * 140); });
+    c.font = 'bold 190px Liberation Sans, sans-serif'; c.strokeText('KYON?', 800, 1030); c.fillStyle = '#e01428'; c.fillText('KYON?', 800, 1030); c.restore(); }
   if (t === 'card') { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(0, 440, 1920, 200); c.fillStyle = '#ffd98a'; c.font = 'bold 84px sans-serif'; c.textAlign = 'center'; c.fillText(a, 960, 560); }
 }
 
@@ -95,7 +98,7 @@ window.frameV = async (id, t, d) => {
 };
 (async () => {
   const body = document.body;
-  if (q.get('f')) { const id = +q.get('f'); const s = SHOTS.find(x => x.id === id); const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; body.appendChild(cv); await renderShot(cv.getContext('2d'), s); return; }
+  if (q.get('f')) { const s = SHOTS.find(x => String(x.id) === q.get('f')); const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; body.appendChild(cv); await renderShot(cv.getContext('2d'), s); return; }
   const per = 6, p = +(q.get('p') || 0), list = SHOTS.slice(p * per, p * per + per);
   const TW = 960, TH = 540, CAP = 150, cv = document.createElement('canvas'); cv.width = 1920; cv.height = 3 * (TH + CAP) + 70; body.appendChild(cv);
   const c = cv.getContext('2d'); c.fillStyle = '#0b0c14'; c.fillRect(0, 0, cv.width, cv.height);

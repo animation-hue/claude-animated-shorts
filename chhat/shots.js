@@ -145,3 +145,7 @@ const EXTRA = [
 (function(){const s=SHOTS.find(x=>x.id===39);s.fx=(s.fx||[]).concat(['tint:40,0,10,.28']);})();
 (function(){const s=SHOTS.find(x=>x.id===67);s.chars[0].face={x:960,y:450,r:290};})();
 (function(){const c=SHOTS.find(x=>x.id===67).chars[0];c.pose={expr:'scream',headTilt:0};c.rot=180;c.face={x:960,y:560,r:330};})();
+SHOTS.push({ id: 'T', bg: 'B1a_HOUSE_FACADE_WIDE', chars: [
+  { n: 'gauri', pose: { expr: 'neutral', float: 0 }, x: 1500, foot: 1160, k: 1.3, sil: true, alpha: .55, sx: 1.2, blur: 2 },
+  { n: 'tanu', pose: { expr: 'scream' }, face: { x: 470, y: 690, r: 290 } }],
+  fx: ['tint:255,110,20,.14', 'tint:0,0,0,.12', 'title'] });
