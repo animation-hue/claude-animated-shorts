@@ -18,8 +18,10 @@ def wrap(d,txt,f,maxw):
     out.append(cur);return out
 def overlay(cap,fn):
     im=Image.new('RGBA',(1080,1920),(0,0,0,0));d=ImageDraw.Draw(im)
+    for y in range(0,420):d.line((0,y,1080,y),fill=(0,0,0,int(150*(1-y/420))))
+    for y in range(1380,1920):d.line((0,y,1080,y),fill=(0,0,0,int(170*((y-1380)/540))))
     d.rounded_rectangle((200,90,880,170),30,fill=(0,0,0,170));center(d,'CHHAT PAR 6 MURTIYAN',108,font(38),(255,217,138))
-    f=font(60);lines=wrap(d,cap,f,940);y=1500
+    f=font(60);lines=wrap(d,cap,f,940);y=1560
     for l in lines:center(d,l,y,f,(255,255,255),stroke=5);y+=80
     im.save(fn)
 def card(fn):
@@ -39,10 +41,10 @@ for name,a,b,trim,cap in shorts:
         for i in range(a,b+1):
             n=round(TL[i]['d']*FPS)
             if i==b and trim is not None:n=round(trim*FPS)
-            for k in range(n):f.write(f"file '../frames/{i:03d}/{k:04d}.jpg'\nduration {1/FPS:.6f}\n")
+            for k in range(n):f.write(f"file '../frames_v/{i:03d}/{k:04d}.jpg'\nduration {1/FPS:.6f}\n")
     dur=t1-t0;overlay(cap,f'{name}_ov.png')
     subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',lst,'-i',f'{name}_ov.png','-ss',f'{t0}','-t',f'{dur}','-i','../chhat_mix.wav',
-     '-filter_complex','[0:v]fps=24,split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=40:5,eq=brightness=-0.12[bg];[b]crop=1344:1080:288:0,scale=1080:868[fg];[bg][fg]overlay=0:(H-h)/2[m];[m][1:v]overlay=0:0,format=yuv420p[v];[2:a]afade=t=in:d=0.15,afade=t=out:st=%.2f:d=0.25[a]'%(dur-.25),
+     '-filter_complex','[0:v]fps=24,setsar=1[m];[m][1:v]overlay=0:0,format=yuv420p[v];[2:a]afade=t=in:d=0.15,afade=t=out:st=%.2f:d=0.25[a]'%(dur-.25),
      '-map','[v]','-map','[a]','-c:v','libx264','-preset','veryfast','-crf','20','-r','24','-c:a','aac','-b:a','192k',f'{name}_c.mp4'],check=True)
     subprocess.run(['ffmpeg','-y','-loglevel','error','-loop','1','-framerate','24','-t',str(CTA),'-i','card.png','-i','cta_voice.mp3','-f','lavfi','-t',str(CTA),'-i','sine=f=55:sample_rate=44100',
      '-filter_complex',f'[0:v]fade=t=in:d=0.3,format=yuv420p[v];[1:a]adelay=350|350,aformat=sample_rates=44100:channel_layouts=stereo,volume=1.5[vo];[2:a]volume=0.12,aformat=channel_layouts=stereo,afade=t=out:st={CTA-0.8:.2f}:d=0.8[dr];[vo][dr]amix=inputs=2:duration=longest:normalize=0,atrim=0:{CTA}[a]',

@@ -72,6 +72,27 @@ window.frame = async (id, t, d) => {
   const fi = Math.min(1, t / .2), fo = Math.min(1, (d - t) / .2); if (s.cut !== false) { o.fillStyle = `rgba(0,0,0,${1 - Math.min(fi, fo)})`; o.fillRect(0, 0, 1920, 1080); }
   return OUT.toDataURL('image/jpeg', .92).split(',')[1];
 };
+const VERT = {
+  14: { fx: 900 }, 17: { fx: 1100, chars: [{ n: 'gauri', pose: { expr: 'neutral', float: 0 }, x: 1100, foot: 1030, k: 1.0, sil: true, alpha: .85, sx: 1.1, blur: 3 }] },
+  31: { fx: 1570, chars: [{ n: 'chintu', pose: { expr: 'neutral', blink: 1 }, lie: { x0: 1510, hx: 1790, hy: 620, by: 720, k: .4 } }, { n: 'tanuPossessed', pose: { legLen: 80, expr: 'neutral' }, x: 1420, foot: 900, k: 1.05, sil: true, alpha: .55, blur: 5 }] },
+  33: { fx: 1000 }, 35: { fx: 1000 },
+  66: { fx: 960, chars: [{ n: 'shastri', pose: { expr: 'talk', talk: .6, armR: [2, .5] }, x: 960, foot: 1060, k: 1.1 }] }
+};
+const BIG = document.createElement('canvas'); BIG.width = 3840; BIG.height = 2160; const OV = document.createElement('canvas'); OV.width = 1080; OV.height = 1920;
+window.frameV = async (id, t, d) => {
+  const s0 = SHOTS.find(x => x.id === id), v = VERT[id] || {}; const s = Object.assign({}, s0, v.chars ? { chars: v.chars } : {}); s.chars = (s.chars || []).map(c => c.face ? Object.assign({}, c, { face: Object.assign({}, c.face, { r: c.face.r * .7 }) }) : c);
+  TT = { t: t + id * 1.7, speak: !!s.a }; const b = BIG.getContext('2d'); b.setTransform(2, 0, 0, 2, 0, 0); await renderShot(b, s); b.setTransform(1, 0, 0, 1, 0, 0);
+  const o = OV.getContext('2d'), u = t / d, fx = v.fx || 960; o.setTransform(1, 0, 0, 1, 0, 0); o.fillStyle = '#000'; o.fillRect(0, 0, 1080, 1920);
+  let z = 1.0 + .06 * u * (s.sc ? 1.6 : 1), px = 0, py = 0, rot = 0;
+  if (s.sc) { const e = Math.max(0, 1 - t / .55); z += .2 * e; px += (Math.random() - .5) * 50 * e; py += (Math.random() - .5) * 50 * e; rot = (Math.random() - .5) * .03 * e; }
+  else if (s.sus) { px += Math.sin(t * 37) * 1.2; py += Math.cos(t * 41) * 1.2; }
+  o.translate(540 + px, 960 + py); o.rotate(rot); o.scale(z, z); o.translate(-540, -960);
+  const sw = 1216, sx = Math.max(0, Math.min(3840 - sw, fx * 2 - sw / 2)); o.drawImage(BIG, sx, 0, sw, 2160, 0, 0, 1080, 1920); o.setTransform(1, 0, 0, 1, 0, 0);
+  if (s.sc && t < .35) { o.fillStyle = `rgba(255,255,255,${.5 * (1 - t / .35)})`; o.fillRect(0, 0, 1080, 1920); }
+  if (s.sus || s.sc) { const f = Math.sin(t * 23 + id) * Math.sin(t * 7.3); if (f > .93) { o.fillStyle = 'rgba(0,0,0,.45)'; o.fillRect(0, 0, 1080, 1920); } }
+  const fi = Math.min(1, t / .12), fo = Math.min(1, (d - t) / .12); o.fillStyle = `rgba(0,0,0,${1 - Math.min(fi, fo)})`; o.fillRect(0, 0, 1080, 1920);
+  return OV.toDataURL('image/jpeg', .92).split(',')[1];
+};
 (async () => {
   const body = document.body;
   if (q.get('f')) { const id = +q.get('f'); const s = SHOTS.find(x => x.id === id); const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; body.appendChild(cv); await renderShot(cv.getContext('2d'), s); return; }
