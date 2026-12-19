@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000">
+<script src="chars2.js"></script><script src="chars_chhat.js"></script><script>
+const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1080; document.body.appendChild(cv); const c = cv.getContext('2d');
+const q = new URLSearchParams(location.search); const EX = +(q.get('ex') || 0), EY = +(q.get('ey') || 0);
+const img = new Image(); img.onload = go; img.src = 'bg/B1a_HOUSE_FACADE_WIDE.png';
+function go() {
+  // background
+  let g = c.createRadialGradient(300, 420, 80, 300, 420, 900); g.addColorStop(0, '#3a1606'); g.addColorStop(.5, '#14090a'); g.addColorStop(1, '#040304'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1080);
+  for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(255,${120 + Math.random() * 80 | 0},60,${Math.random() * .05})`; c.fillRect(Math.random() * 1080, Math.random() * 1080, 2, 2); }
+  // blood splash behind text
+  c.fillStyle = 'rgba(120,10,10,.35)'; for (let i = 0; i < 26; i++) { c.beginPath(); c.ellipse(700 + Math.random() * 360, 380 + Math.random() * 200, 6 + Math.random() * 30, 4 + Math.random() * 14, Math.random() * 3, 0, 6.3); c.fill(); }
+  // statues row (cropped from background art), dark + warm
+  c.save(); c.beginPath(); c.rect(0, 760, 1080, 300); c.clip(); c.filter = 'brightness(.6) sepia(.6) saturate(1.8)'; c.drawImage(img, 540, 160, 860, 270, 460, 770, 600, 188); c.filter = 'none';
+  g = c.createLinearGradient(0, 735, 0, 1080); g.addColorStop(0, 'rgba(4,3,4,.85)'); g.addColorStop(.35, 'rgba(4,3,4,0)'); g.addColorStop(1, 'rgba(4,3,4,.9)'); c.fillStyle = g; c.fillRect(0, 735, 1080, 345);
+  [[0, 720, 160, 0, 1, 0, '#0b0607'], [1080, 720, 920, 0, 1, 0, '#0b0607']].forEach(() => 0);
+  let h = c.createLinearGradient(460, 0, 560, 0); h.addColorStop(0, 'rgba(8,5,6,1)'); h.addColorStop(1, 'rgba(8,5,6,0)'); c.fillStyle = h; c.fillRect(440, 715, 120, 330);
+  h = c.createLinearGradient(1065, 0, 985, 0); h.addColorStop(0, 'rgba(8,5,6,1)'); h.addColorStop(1, 'rgba(8,5,6,0)'); c.fillStyle = h; c.fillRect(980, 715, 100, 330);
+  h = c.createLinearGradient(0, 760, 0, 815); h.addColorStop(0, 'rgba(8,5,6,1)'); h.addColorStop(1, 'rgba(8,5,6,0)'); c.fillStyle = h; c.fillRect(440, 745, 640, 70);
+  c.restore();
+  // diyas
+  [[300, 1005], [620, 1030], [860, 1020], [1000, 960]].forEach(([x, y]) => { const gl = c.createRadialGradient(x, y - 12, 2, x, y - 12, 90); gl.addColorStop(0, 'rgba(255,170,50,.7)'); gl.addColorStop(1, 'rgba(255,120,20,0)'); c.fillStyle = gl; c.fillRect(x - 100, y - 110, 200, 200);
+    c.fillStyle = '#3a2a1c'; c.strokeStyle = '#0a0608'; c.lineWidth = 4; c.beginPath(); c.ellipse(x, y, 44, 14, 0, 0, 6.3); c.fill(); c.stroke(); c.fillStyle = '#ffd24a'; c.beginPath(); c.ellipse(x, y - 22, 7, 17, 0, 0, 6.3); c.fill(); });
+  // face
+  const sp = CHARS.SPECS.tanuPossessed, pose = { expr: 'neutral' }; const card = document.createElement('canvas'); card.width = 600; card.height = 1000; CHARS.draw(card.getContext('2d'), 'tanuPossessed', pose, 0);
+  const geo = CHARS.geometry(sp, pose), hcy = 975 - (975 - geo.headCy) * sp.scale, r = 235, k = r / (sp.headRy * sp.scale), FX = 265, FY = 430;
+  c.save(); c.shadowColor = 'rgba(255,110,20,.95)'; c.shadowBlur = 70; c.translate(FX, FY); c.scale(k, k); c.translate(-300, -hcy); c.drawImage(card, 0, 0); c.restore();
+  c.save(); c.translate(FX, FY); c.scale(k, k); c.translate(-300, -hcy); c.drawImage(card, 0, 0); c.restore();
+  // blood tears
+  c.fillStyle = '#c01020'; [[FX - 95 * (r / 285), FY + 20 * (r / 285)], [FX + 100 * (r / 285), FY + 20 * (r / 285)]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x - 7, y); c.lineTo(x + 7, y); c.lineTo(x + 4, y + 230); c.quadraticCurveTo(x, y + 250, x - 4, y + 230); c.closePath(); c.fill(); });
+  // text
+  c.lineJoin = 'round'; c.textAlign = 'left';
+  const T = (t, x, y, f, fill, lw) => { c.font = f; c.lineWidth = lw; c.strokeStyle = '#080406'; c.strokeText(t, x, y); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 14; c.fillStyle = fill; c.fillText(t, x, y); c.shadowBlur = 0; };
+  T('chaat par', 545, 200, 'italic bold 100px Liberation Sans, sans-serif', '#f4f0e8', 16);
+  T('6 Murti', 530, 420, 'italic bold 150px Liberation Sans, sans-serif', '#e0121c', 18);
+  T('kyu hai ?', 545, 540, 'italic bold 104px Liberation Sans, sans-serif', '#f4f0e8', 16);
+  // blood drips under red text
+  c.fillStyle = '#e0121c'; [[585, 430, 18], [770, 432, 24], [905, 428, 16]].forEach(([x, y, h]) => { c.beginPath(); c.moveTo(x - 7, y); c.lineTo(x + 7, y); c.lineTo(x + 5, y + h); c.quadraticCurveTo(x, y + h + 18, x - 5, y + h); c.closePath(); c.fill(); });
+  c.strokeStyle = '#e0121c'; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(700, 575); c.quadraticCurveTo(870, 563, 1030, 575); c.stroke();
+  // vignette
+  g = c.createRadialGradient(540, 540, 400, 540, 540, 820); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1080);
+}
+</script>
