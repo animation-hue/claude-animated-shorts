@@ -14,6 +14,7 @@
     headRx: 108, headRy: 118, outfit: 'saree', c1: '#d8d2c6', c2: '#d8d2c6', c3: '#7c7a86', shoe: '#8a7a68', scale: 0.96, wrinkles: true, nosering: true, brow: 1.2, lean: 0.03 };
   S.shastri = { name: 'shastri', skin: '#b87c4e', skinSh: '#955c30', hair: 'shikha', hairC: '#efeae0', beard: true, beardC: '#efeae0', bodyW: 232, bodyH: 300, legLen: 330,
     headRx: 134, headRy: 124, outfit: 'pandit', c1: '#f4efe2', c2: '#e8892f', c3: '#c8402f', shoe: '#6b4a2a', scale: 0.97, tilak: true, wrinkles: true, brow: 1.3 };
+  S.doctor = Object.assign({}, S.papa, { name: 'doctor', skin: '#c9966a', skinSh: '#a3744a', hair: 'sidepart', hairC: '#4a4a52', c1: '#eef0ee', c2: '#eef0ee', c3: '#3b6a6a', mustache: false, stubble: false, brow: 1.0, scale: 0.98 });
   // ghosts: cold blue-grey, but Gauri is a bridal-red apparition with white eyes (NOT the dark-hair wet ghost look)
   const GH = { skin: '#b5c0c4', skinSh: '#8a979e', ghost: true, blush: false };
   S.gauri = Object.assign({}, S.maa, GH, { name: 'gauri', hair: 'long', hairC: '#0c0a10', eyes: 'white', redtears: true, smudge: true, tattered: true,

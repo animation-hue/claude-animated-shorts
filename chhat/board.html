@@ -1,0 +1,79 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#0b0c14">
+<script src="loc3.js"></script><script src="chars2.js"></script><script src="chars_chhat.js"></script><script src="shots.js"></script><script>
+const Hh = CHHAT_HELPERS, {rect, poly, ell, glow} = Hh, INK = Hh.INK;
+const q = new URLSearchParams(location.search);
+const imgs = {};
+const loadImg = n => new Promise(r => { if (imgs[n]) return r(imgs[n]); const i = new Image(); i.onload = () => { imgs[n] = i; r(i); }; i.src = 'bg/' + n + '.png'; });
+
+function charCanvas(n, pose) { const cv = document.createElement('canvas'); cv.width = 600; cv.height = 1000; CHARS.draw(cv.getContext('2d'), n, pose, 0); return cv; }
+
+function drawChar(c, ch) {
+  const pose = Object.assign({}, ch.pose || {}); if (ch.flip) pose.flip = true;
+  const sp = CHARS.SPECS[ch.n]; let card = charCanvas(ch.n, pose);
+  if (ch.sil) { const t = document.createElement('canvas'); t.width = 600; t.height = 1000; const x = t.getContext('2d'); x.drawImage(card, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#04050a'; x.fillRect(0, 0, 600, 1000); card = t; }
+  c.save();
+  if (ch.alpha != null) c.globalAlpha = ch.alpha;
+  if (ch.blur) c.filter = `blur(${ch.blur}px)`;
+  if (ch.face) {
+    const g = CHARS.geometry(sp, pose); const hcy = 975 - (975 - g.headCy) * sp.scale; const k = ch.face.r / (sp.headRy * sp.scale);
+    c.translate(ch.face.x, ch.face.y); if (ch.rot) c.rotate(ch.rot * Math.PI / 180); c.scale(k, k); c.translate(-300, -hcy);
+  } else {
+    const k = ch.k || .6; c.translate(ch.x, ch.foot);
+    if (ch.rot) { c.translate(0, -300 * k); c.rotate(ch.rot * Math.PI / 180); c.translate(0, 300 * k); }
+    c.scale(k * (ch.sx || 1), k); c.translate(-300, -975);
+  }
+  c.drawImage(card, 0, 0); c.restore();
+}
+
+function fx(c, f) {
+  const [t, a] = [f.split(':')[0], (f.split(':')[1] || '')]; const v = a.split(',').map(Number);
+  if (t === 'tint') { c.fillStyle = `rgba(${v[0]},${v[1]},${v[2]},${v[3]})`; c.fillRect(0, 0, 1920, 1080); }
+  if (t === 'flash') { c.fillStyle = `rgba(${v[0]},${v[1]},${v[2]},${v[3]})`; c.fillRect(0, 0, 1920, 1080); }
+  if (t === 'shadowblob') { c.fillStyle = 'rgba(0,0,0,.55)'; c.filter = 'blur(14px)'; c.beginPath(); c.ellipse(v[0], v[1], 330, 90, .2, 0, 6.3); c.fill(); c.filter = 'none'; }
+  if (t === 'foot') { c.save(); c.translate(v[0], v[1] - 120); c.rotate(-.15); poly(c, [[-330, 40], [-300, -40], [180, -60], [330, 0], [340, 60], [-300, 90]], '#7a4a2a', INK, 10); poly(c, [[-120, -40], [60, -150], [200, -50]], '#c8a060', INK, 8); ell(c, 40, -80, 18, 18, '#e8d048', INK, 4); c.restore(); }
+  if (t === 'clock') { Hh.wallClock(c, 1560, 300, 220); c.fillStyle = 'rgba(0,0,0,.0)'; }
+  if (t === 'drip') { rect(c, 920, 80, 14, 860, 'rgba(200,230,255,.7)', INK, 4); c.fillStyle = '#9a1020'; c.fillRect(922, 480, 10, 460); poly(c, [[780, 60], [1080, 60], [1040, 360], [930, 400], [820, 360]], 'rgba(200,235,255,.7)', INK, 6); poly(c, [[840, 230], [1020, 230], [1000, 350], [930, 380], [860, 350]], 'rgba(150,15,30,.75)'); }
+  if (t === 'ecg') { c.fillStyle = 'rgba(2,6,6,.94)'; c.fillRect(0, 0, 1920, 1080); c.strokeStyle = '#38ff88'; c.lineWidth = 8; c.beginPath(); c.moveTo(140, 540); for (let i = 0; i < 6; i++) { const x = 140 + i * 130; c.lineTo(x + 30, 540); c.lineTo(x + 50, 400); c.lineTo(x + 75, 640); c.lineTo(x + 95, 540); } c.lineTo(1780, 540); c.stroke(); glow(c, 1500, 540, 500, 'rgba(56,255,136,.25)'); }
+  if (t === 'syringe') { c.save(); c.translate(960, 540); c.rotate(-.18); rect(c, -520, -80, 700, 160, 'rgba(210,235,255,.8)', INK, 8); rect(c, -500, -50, 560, 100, 'rgba(80,200,140,.55)'); rect(c, 180, -26, 240, 52, '#cfd6dc', INK, 6); poly(c, [[420, -10], [640, 0], [420, 10]], '#f0f4f6', INK, 4); rect(c, -560, -100, 34, 200, '#aab', INK, 6); c.restore(); }
+  if (t === 'claws') { c.strokeStyle = 'rgba(200,0,20,.9)'; c.lineWidth = 14; c.lineCap = 'round'; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(300 + i * 110, 150); c.quadraticCurveTo(520 + i * 160, 500, 1100 + i * 140, 960); c.stroke(); } c.fillStyle = 'rgba(160,0,10,.25)'; c.fillRect(0, 0, 1920, 1080); }
+  if (t === 'arm') { c.save(); c.translate(960, 560); c.rotate(-.12); poly(c, [[-760, -140], [700, -190], [760, 150], [-700, 200]], '#c98a5c', INK, 10); c.strokeStyle = '#7a1018'; c.lineWidth = 10; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-180 + i * 70, -60); c.lineTo(-120 + i * 70, 90); c.stroke(); } for (let i = 0; i < 7; i++) { c.fillStyle = '#a01428'; c.beginPath(); c.ellipse(250 + i * 45, 20 + (i % 2) * 22, 14, 9, 0, 0, 6.3); c.fill(); } c.restore(); }
+  if (t === 'statueturn') { c.fillStyle = '#05050a'; ell(c, 1060, 330, 24, 18, '#05050a'); ell(c, 1000, 330, 24, 18, '#05050a'); }
+  if (t === 'card') { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(0, 440, 1920, 200); c.fillStyle = '#ffd98a'; c.font = 'bold 84px sans-serif'; c.textAlign = 'center'; c.fillText(a, 960, 560); }
+}
+
+async function renderShot(c, s) {
+  c.save(); c.clearRect(0, 0, 1920, 1080);
+  c.drawImage(await loadImg(s.bg), 0, 0, 1920, 1080);
+  (s.chars || []).forEach(ch => drawChar(c, ch));
+  // vignette
+  const g = c.createRadialGradient(960, 540, 400, 960, 540, 1150); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.38)'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080);
+  (s.fx || []).forEach(f => fx(c, f));
+  c.restore();
+}
+
+(async () => {
+  const body = document.body;
+  if (q.get('f')) { const id = +q.get('f'); const s = SHOTS.find(x => x.id === id); const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; body.appendChild(cv); await renderShot(cv.getContext('2d'), s); return; }
+  const per = 6, p = +(q.get('p') || 0), list = SHOTS.slice(p * per, p * per + per);
+  const TW = 960, TH = 540, CAP = 150, cv = document.createElement('canvas'); cv.width = 1920; cv.height = 3 * (TH + CAP) + 70; body.appendChild(cv);
+  const c = cv.getContext('2d'); c.fillStyle = '#0b0c14'; c.fillRect(0, 0, cv.width, cv.height);
+  c.fillStyle = '#ffd98a'; c.font = 'bold 34px sans-serif'; c.textAlign = 'left';
+  c.fillText(`CHHAT PAR 6 MURTIYAN - STORYBOARD  -  sheet ${p + 1}/${Math.ceil(SHOTS.length / per)}   (1920x1080 horizontal, shots ${list[0].id}-${list[list.length - 1].id})`, 20, 46);
+  const tmp = document.createElement('canvas'); tmp.width = 1920; tmp.height = 1080; const tc = tmp.getContext('2d');
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i], x = (i % 2) * TW, y = 70 + Math.floor(i / 2) * (TH + CAP);
+    await renderShot(tc, s); c.drawImage(tmp, x + 4, y + 4, TW - 8, TH - 8);
+    c.lineWidth = 6; c.strokeStyle = s.sc ? '#ff3030' : (s.sus ? '#ffb040' : '#2a3050'); c.strokeRect(x + 4, y + 4, TW - 8, TH - 8);
+    // badges
+    c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(x + 14, y + 14, 120, 54); c.fillStyle = '#fff'; c.font = 'bold 36px sans-serif'; c.fillText('#' + s.id, x + 24, y + 54);
+    if (s.sc) { c.fillStyle = '#d01818'; c.fillRect(x + TW - 330, y + 14, 310, 50); c.fillStyle = '#fff'; c.font = 'bold 30px sans-serif'; c.fillText('JUMPSCARE ' + s.sc, x + TW - 318, y + 50); }
+    else if (s.sus) { c.fillStyle = '#c07818'; c.fillRect(x + TW - 330, y + 14, 310, 50); c.fillStyle = '#fff'; c.font = 'bold 28px sans-serif'; c.fillText('SUSPENSE BEAT', x + TW - 318, y + 50); }
+    // caption
+    c.fillStyle = '#e8e4f0'; c.font = 'bold 24px sans-serif'; c.fillText(`${s.d}s  |  audio: ${s.a ? 'clip ' + s.a : 'none (SFX/silence)'}  |  ${s.cam}`, x + 12, y + TH + 28);
+    c.font = '22px sans-serif'; c.fillStyle = '#bdb8d0';
+    const words = (s.note + (s.sus ? '  [SFX: ' + s.sus + ']' : '')).split(' '); let line = '', ly = y + TH + 58;
+    for (const w of words) { if (c.measureText(line + w).width > TW - 24) { c.fillText(line, x + 12, ly); ly += 27; line = ''; } line += w + ' '; }
+    c.fillText(line, x + 12, ly);
+  }
+})();
+</script>

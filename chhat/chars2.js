@@ -1,0 +1,1 @@
+../horror/chars2.js

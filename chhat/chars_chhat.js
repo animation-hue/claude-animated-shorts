@@ -1,0 +1,1 @@
+../horror/chars_chhat.js
