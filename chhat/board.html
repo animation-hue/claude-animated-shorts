@@ -7,8 +7,10 @@ const loadImg = n => new Promise(r => { if (imgs[n]) return r(imgs[n]); const i 
 
 function charCanvas(n, pose) { const cv = document.createElement('canvas'); cv.width = 600; cv.height = 1000; CHARS.draw(cv.getContext('2d'), n, pose, 0); return cv; }
 
+let TT = null;
 function drawChar(c, ch) {
   const pose = Object.assign({}, ch.pose || {}); if (ch.flip) pose.flip = true;
+  if (TT) { if (!ch.lie && !ch.sil && pose.blink == null && (TT.t % 3.6) < .13) pose.blink = 1; if (pose.talk != null && TT.speak) pose.talk = Math.abs(Math.sin(TT.t * 11)) * .9; }
   const sp = CHARS.SPECS[ch.n]; let card = charCanvas(ch.n, pose);
   if (ch.sil) { const t = document.createElement('canvas'); t.width = 600; t.height = 1000; const x = t.getContext('2d'); x.drawImage(card, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#04050a'; x.fillRect(0, 0, 600, 1000); card = t; }
   c.save();
@@ -23,7 +25,7 @@ function drawChar(c, ch) {
   } else {
     const k = ch.k || .6; c.translate(ch.x, ch.foot);
     if (ch.rot) { c.translate(0, -300 * k); c.rotate(ch.rot * Math.PI / 180); c.translate(0, 300 * k); }
-    c.scale(k * (ch.sx || 1), k); c.translate(-300, -975);
+    const br = TT ? 1 + .012 * Math.sin(TT.t * 2.4 + (ch.x || 0)) : 1; c.scale(k * (ch.sx || 1), k * br); c.translate(-300, -975);
   }
   c.drawImage(card, 0, 0); c.restore();
   if (ch.lie && !ch.lie.noblanket) { const L = ch.lie, col = L.col || '#cfd4d0', x0 = L.x0, x1 = L.hx - (L.k || .6) * 150, y0 = L.hy - (L.k || .6) * 120, y1 = L.by;
@@ -57,6 +59,19 @@ async function renderShot(c, s) {
   c.restore();
 }
 
+const OUT = document.createElement('canvas'); OUT.width = 1920; OUT.height = 1080; const BASE = document.createElement('canvas'); BASE.width = 1920; BASE.height = 1080;
+window.frame = async (id, t, d) => {
+  const s = SHOTS.find(x => x.id === id); TT = { t: t + id * 1.7, speak: !!s.a }; const b = BASE.getContext('2d'); await renderShot(b, s);
+  const o = OUT.getContext('2d'), u = t / d; o.setTransform(1, 0, 0, 1, 0, 0); o.fillStyle = '#000'; o.fillRect(0, 0, 1920, 1080);
+  let z = 1.0 + .07 * u * (s.sc ? 1.6 : 1), px = (id % 2 ? 1 : -1) * 28 * (u - .5), py = 0, rot = 0;
+  if (s.sc) { const e = Math.max(0, 1 - t / .55); z += .22 * e; px += (Math.random() - .5) * 60 * e; py += (Math.random() - .5) * 60 * e; rot = (Math.random() - .5) * .03 * e; }
+  else if (s.sus) { px += Math.sin(t * 37) * 1.2; py += Math.cos(t * 41) * 1.2; }
+  o.translate(960 + px, 540 + py); o.rotate(rot); o.scale(z, z); o.translate(-960, -540); o.drawImage(BASE, 0, 0); o.setTransform(1, 0, 0, 1, 0, 0);
+  if (s.sc && t < .35) { o.fillStyle = `rgba(255,255,255,${.5 * (1 - t / .35)})`; o.fillRect(0, 0, 1920, 1080); }
+  if (s.sus || s.sc) { const f = Math.sin(t * 23 + id) * Math.sin(t * 7.3); if (f > .93) { o.fillStyle = 'rgba(0,0,0,.45)'; o.fillRect(0, 0, 1920, 1080); } }
+  const fi = Math.min(1, t / .2), fo = Math.min(1, (d - t) / .2); if (s.cut !== false) { o.fillStyle = `rgba(0,0,0,${1 - Math.min(fi, fo)})`; o.fillRect(0, 0, 1920, 1080); }
+  return OUT.toDataURL('image/jpeg', .92).split(',')[1];
+};
 (async () => {
   const body = document.body;
   if (q.get('f')) { const id = +q.get('f'); const s = SHOTS.find(x => x.id === id); const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; body.appendChild(cv); await renderShot(cv.getContext('2d'), s); return; }
