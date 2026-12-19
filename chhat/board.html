@@ -14,7 +14,10 @@ function drawChar(c, ch) {
   c.save();
   if (ch.alpha != null) c.globalAlpha = ch.alpha;
   if (ch.blur) c.filter = `blur(${ch.blur}px)`;
-  if (ch.face) {
+  if (ch.lie) {
+    const L = ch.lie, g = CHARS.geometry(sp, pose); const hcy = 975 - (975 - g.headCy) * sp.scale; const k = L.k || .6;
+    c.translate(L.hx, L.hy); c.rotate(Math.PI / 2); c.scale(k, k); c.translate(-300, -hcy);
+  } else if (ch.face) {
     const g = CHARS.geometry(sp, pose); const hcy = 975 - (975 - g.headCy) * sp.scale; const k = ch.face.r / (sp.headRy * sp.scale);
     c.translate(ch.face.x, ch.face.y); if (ch.rot) c.rotate(ch.rot * Math.PI / 180); c.scale(k, k); c.translate(-300, -hcy);
   } else {
@@ -23,6 +26,9 @@ function drawChar(c, ch) {
     c.scale(k * (ch.sx || 1), k); c.translate(-300, -975);
   }
   c.drawImage(card, 0, 0); c.restore();
+  if (ch.lie && !ch.lie.noblanket) { const L = ch.lie, col = L.col || '#cfd4d0', x0 = L.x0, x1 = L.hx - (L.k || .6) * 150, y0 = L.hy - (L.k || .6) * 120, y1 = L.by;
+    c.save(); if (ch.alpha != null) c.globalAlpha = ch.alpha; rect(c, x0, y0, x1 - x0, y1 - y0, col, INK, 5); c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 4;
+    for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(x0 + (x1 - x0) * i / 4, y0 + 6); c.quadraticCurveTo(x0 + (x1 - x0) * i / 4 + 14, (y0 + y1) / 2, x0 + (x1 - x0) * i / 4 - 8, y1 - 4); c.stroke(); } c.restore(); }
 }
 
 function fx(c, f) {

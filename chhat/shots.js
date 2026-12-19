@@ -115,3 +115,31 @@ const EXTRA = [
   out.forEach((s, i) => { s.id = i + 1; });
   SHOTS.length = 0; out.forEach(s => SHOTS.push(s));
 })();
+
+// ---- Round-2 corrections (storyboard feedback): big characters, small thaali, sleepers lie on the bed ----
+(function () {
+  const P = {};
+  const by = id => SHOTS.find(s => s.id === id);
+  const B1 = { x0: 120, hx: 650, hy: 598, by: 720, k: .62 };       // left bed (white sheet)
+  const B3 = { x0: 1510, hx: 1790, hy: 620, by: 720, k: .4 };       // right small bed
+  let s;
+  s = by(7); s.cam = 'Wide, Tanu big in frame'; s.chars[0].k = .85; s.chars[0].x = 620; s.chars[0].foot = 1050;
+  s = by(8); s.chars[0].k = .9; s.chars[0].x = 1000; s.chars[0].foot = 1065;
+  s = by(14); s.chars[0].k = .9; s.chars[0].x = 900; s.chars[0].foot = 1065;
+  s = by(19); s.chars[0].k = 1.0; s.chars[0].x = 1330; s.chars[1].k = 1.0; s.chars[1].x = 760;
+  s = by(21); s.cam = 'Wide, doctor foreground, Tanu sleeping on bed'; s.note = 'Green ward. Doctor stands in front with a file, calm. Tanu sleeps on the bed (left), head on the pillow.';
+  s.chars = [{ n: 'tanu', pose: { expr: 'neutral', blink: 1 }, lie: Object.assign({}, B1) }, { n: 'doctor', pose: { expr: 'talk', talk: .6 }, x: 1250, foot: 1070, k: .95 }];
+  s = by(28); s.chars.unshift({ n: 'tanu', pose: { expr: 'neutral', blink: 1 }, lie: Object.assign({}, B1) }); s.note = 'Tanu asleep on the bed. Maa and Papa asleep on the floor. The monitor beep speeds up, then slows.'; s.cam = 'Wide, Tanu sleeping on bed';
+  s.chars[1].k = .7; s.chars[2].k = .7; s.chars[1].x = 930; s.chars[2].x = 1180; s.chars[1].foot = s.chars[2].foot = 1070;
+  s = by(31); s.chars[0] = { n: 'chintu', pose: { expr: 'neutral', blink: 1 }, lie: Object.assign({}, B3) };
+  s = by(50); s.chars[0] = { n: 'papa', pose: { expr: 'neutral', blink: 1 }, lie: { x0: 820, hx: 1330, hy: 598, by: 720, k: .62 }, sil: true, alpha: .85 };
+  s = by(36); s.chars[0].k = 1.0; s.chars[0].x = 1000; s.chars[1].k = .95; s.chars[1].x = 1450; s.chars[1].foot = 1070; s.chars[0].foot = 1070;
+  s = by(37); s.chars[0].k = .95; s.chars[0].foot = 1050; s.chars[0].x = 960; s.cam = 'Down the corridor, huge shadow';
+  s = by(38); s.chars[0].k = .98; s.chars[0].x = 560; s.chars[0].foot = 1070; s.chars[1].k = .95; s.chars[1].x = 1350; s.chars[1].foot = 1070;
+  s = by(39); s.chars[0].pose = { expr: 'worry', blink: 1 }; s.chars[0].k = .75; s.chars[0].foot = 960; s.chars[0].x = 960; s.note = 'Next room: Tanu lies unconscious on the floor, eyes closed, hair spread, sheet torn. Grim, no smile.';
+  s = by(43); s.chars.forEach(c => { c.k = 1.0; c.foot = 1070; }); s.chars[0].x = 640; s.chars[1].x = 1300;
+  s = by(45); s.chars.forEach(c => { c.k = .9; c.foot = 1070; }); s.chars[0].x = 420; s.chars[1].x = 960; s.chars[2].x = 1500;
+  s = by(56); s.chars.forEach(c => { c.k = .95; c.foot = 1070; }); s.chars[0].x = 560; s.chars[1].x = 1360;
+  s = by(67); s.chars[0].face = { x: 960, y: 560, r: 230 };
+})();
+(function(){const s=SHOTS.find(x=>x.id===39);s.fx=(s.fx||[]).concat(['tint:40,0,10,.28']);})();

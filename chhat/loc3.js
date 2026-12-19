@@ -76,12 +76,12 @@
   function waterTank(c, x, y, s = 1) { c.save(); c.translate(x, y); c.scale(s, s); rect(c, 20, 150, 26, 120, '#6a5a4a', INK, 4); rect(c, 214, 150, 26, 120, '#6a5a4a', INK, 4); rect(c, 0, 90, 260, 70, lg(c, 0, 0, 260, 0, [[0, '#2a3a48'], [.5, '#4a5e70'], [1, '#1a2430']]), INK, 5); ell(c, 130, 90, 130, 22, '#34485a', INK, 4); c.restore(); }
 
   // ---------------- B1 ROOF / HOUSE ----------------
-  L.B1a_HOUSE_FACADE_WIDE = () => { seed = 11; const s = mk(), c = s.getContext('2d'); dawnSky(c, 700);
-    rect(c, 0, 230, 420, 850, '#7e7a74', INK, 5); rect(c, 1500, 180, 420, 900, '#8a8680', INK, 5); strokes(c, 0, 230, 420, 850, 80, ['#5e5a56', '#9e9a92'], 90, 1.5, .1); strokes(c, 1500, 180, 420, 900, 80, ['#5e5a56', '#9e9a92'], 90, 1.5, .1);
+  L.B1a_HOUSE_FACADE_WIDE = () => { seed = 11; const s = mk(), c = s.getContext('2d'); dawnSky(c, 700); c.save(); c.translate(960, 1080); c.scale(.82, .82); c.translate(-960, -1080);
+    rect(c, -300, 230, 720, 850, '#7e7a74', INK, 5); rect(c, 1500, 180, 720, 900, '#8a8680', INK, 5); strokes(c, -300, 230, 720, 850, 120, ['#5e5a56', '#9e9a92'], 90, 1.5, .1); strokes(c, 1500, 180, 720, 900, 120, ['#5e5a56', '#9e9a92'], 90, 1.5, .1);
     rect(c, 420, 300, 1080, 780, '#a49a84', INK, 6); strokes(c, 420, 300, 1080, 780, 300, ['#7e745e', '#c4baa2', '#5a5242'], 110, 1.55, .1); peel(c, 420, 300, 1080, 780, 36, '#867b66', 'rgba(40,30,20,.35)'); cracks(c, 420, 300, 1080, 780, 12);
     parapet(c, 262, 60); ROSTER.forEach(([t], i) => statue(c, 520 + i * 176, 262, 0.62, { type: t }));
     for (let r = 0; r < 2; r++) for (let q = 0; q < 4; q++) { const wx = 480 + q * 250, wy = 410 + r * 300; rect(c, wx, wy, 150, 210, '#2a2420', INK, 5); rect(c, wx + 8, wy + 8, 134, 194, r === 1 && q === 2 ? '#c8a040' : '#171a22'); for (let b = 1; b < 5; b++) rect(c, wx + b * 27, wy + 8, 4, 194, '#3a3430'); rect(c, wx - 14, wy + 210, 178, 16, '#6a604e', INK, 3); }
-    rect(c, 880, 800, 160, 280, '#2a1c14', INK, 5); rect(c, 890, 812, 140, 268, '#4a2f1e');
+    rect(c, 880, 800, 160, 280, '#2a1c14', INK, 5); rect(c, 890, 812, 140, 268, '#4a2f1e'); c.restore();
     c.fillStyle = lg(c, 0, 900, 0, H, [[0, 'rgba(90,100,110,0)'], [1, 'rgba(30,34,44,.7)']]); c.fillRect(0, 900, W, 180);
     return finish(s, { vcol: '16,18,28', vig: .5 }); };
   L.B1b_TERRACE_STATUES_FRONT = () => { seed = 12; const s = mk(), c = s.getContext('2d'); dawnSky(c, 760);
@@ -118,12 +118,12 @@
   L.B2a_CHAURAHA_WIDE = () => { seed = 21; const s = mk(), c = s.getContext('2d'); nightSky(c, 700); houseRow(c, 640, 120, 300, .25);
     c.fillStyle = lg(c, 0, 640, 0, H, [[0, '#26263a'], [1, '#0a0a16']]); c.fillRect(0, 640, W, 440); poly(c, [[560, 640], [1360, 640], [W, 760], [W, 1080], [0, 1080], [0, 760]], '#2c2c42'); strokes(c, 0, 640, W, 440, 260, ['#3a3a54', '#12121e'], 140, 0.05, .1);
     poly(c, [[860, 640], [1060, 640], [1360, 1080], [560, 1080]], '#34344c'); for (let i = 0; i < 6; i++) rect(c, 950 + i * 2, 670 + i * 70 + i * i * 6, 22 + i * 6, 16 + i * 6, 'rgba(210,210,170,.4)');
-    lamp(c, 360, 300, 1); thaali(c, 980, 930, 1.0); return finish(s, { vcol: '2,2,12', vig: .65 }); };
+    lamp(c, 360, 300, 1); thaali(c, 1000, 900, .38); return finish(s, { vcol: '2,2,12', vig: .65 }); };
   L.B2b_TOTKA_THAALI_CLOSE = () => { seed = 22; const s = mk(), c = s.getContext('2d'); c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#14142a'], [1, '#05050c']]); c.fillRect(0, 0, W, H); strokes(c, 0, 0, W, H, 400, ['#2a2a44', '#0a0a14'], 150, 0.05, .1);
     glow(c, 1100, 500, 900, 'rgba(255,170,70,.35)'); thaali(c, 960, 560, 3.4); return finish(s, { vcol: '2,2,10', vig: .7 }); };
   L.B2c_CHAURAHA_REVERSE_LAMP = () => { seed = 23; const s = mk(), c = s.getContext('2d'); nightSky(c, 560); houseRow(c, 560, 160, 360, .3);
     c.fillStyle = lg(c, 0, 560, 0, H, [[0, '#1e1e32'], [1, '#08080f']]); c.fillRect(0, 560, W, 520); poly(c, [[780, 560], [1140, 560], [1700, 1080], [220, 1080]], '#2c2c42'); strokes(c, 0, 560, W, 520, 220, ['#3a3a54', '#12121e'], 140, 0.05, .1);
-    lamp(c, 1560, 160, 1.3); rect(c, 120, 500, 34, 600, '#0a0a14', INK, 3); thaali(c, 900, 900, .5, false); return finish(s, { vcol: '2,2,12', vig: .65 }); };
+    lamp(c, 1560, 160, 1.3); rect(c, 120, 500, 34, 600, '#0a0a14', INK, 3); thaali(c, 900, 880, .3, false); return finish(s, { vcol: '2,2,12', vig: .65 }); };
 
   // ---------------- B3 WARD ----------------
   function greenWall(c, y0, y1) { rect(c, 0, y0, W, y1 - y0, '#456a52'); strokes(c, 0, y0, W, y1 - y0, 460, ['#5a8468', '#2c4a38', '#7aa088'], 130, 0.05, .1); peel(c, 0, y0, W, y1 - y0, 50, '#6f8f78', 'rgba(20,40,30,.3)'); blotches(c, 0, y0, W, y1 - y0, 26, ['#1e3a2a', '#86ac92'], .2); }
