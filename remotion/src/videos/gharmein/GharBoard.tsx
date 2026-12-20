@@ -23,7 +23,7 @@ import { AMIT_PJ, AMIT_COPY, SHADOWMAN, COP1, COP2 } from "./toon";
 export type Cast = { who: string; x: number; z: number; s?: number; expr: string; facing?: -1 | 0 | 1; mode?: "stand" | "sit" | "lie"; y?: number; back?: boolean; talk?: string | null; lid?: number; ht?: number; walk?: boolean; ph?: number; arms?: number };
 export type SetN = "bed" | "liv" | "kit" | "ext";
 export type Mood = "moon" | "warm" | "dim" | "day" | "dark";
-export type View = { id: string; set: SetN; mood: Mood; pos: [number, number, number]; look: [number, number, number]; fov: number; dof: number; focus?: [number, number, number]; ceiling?: boolean; south?: boolean; hand?: boolean; moon?: boolean; moonPos?: [number, number, number]; bat?: [number, number, number, number]; jeep?: boolean; lit?: number[]; cast?: Cast[]; roll?: number };
+export type View = { id: string; set: SetN; mood: Mood; pos: [number, number, number]; look: [number, number, number]; fov: number; dof: number; focus?: [number, number, number]; ceiling?: boolean; south?: boolean; hand?: boolean; moon?: boolean; moonPos?: [number, number, number]; bat?: [number, number, number, number]; jeep?: boolean; lit?: number[]; cast?: Cast[]; roll?: number; fg?: { p: [number, number, number]; s: [number, number, number]; c?: string; r?: number }[] };
 const WHO = { amit: { i: 1, o: AMIT_PJ, okey: "amit" }, copy: { i: 2, o: AMIT_COPY, okey: "copy" }, shadow: { i: 3, o: SHADOWMAN, okey: "shadow" }, cop1: { i: 4, o: COP1, okey: "cop1" }, cop2: { i: 5, o: COP2, okey: "cop2" } };
 export const A = (x: number, z: number, expr = "worried", s = 0.84, extra: Partial<Cast> = {}): Cast => ({ who: "amit", x, z, s, expr, ...extra });
 export const SH = (x: number, z: number, s = 1.2, extra: Partial<Cast> = {}): Cast => ({ who: "shadow", x, z, s, expr: "hollow", ...extra });
@@ -96,10 +96,11 @@ export const ShotScene: React.FC<{ view: View; ex?: Extra }> = ({ view, ex = {} 
   const lk = ex.lk ?? 1;
   const S = useMemo(() => {
     const room = buildRoom(scene), liv = buildLiving(scene), kit = buildKitchen(scene), ext = buildExterior(scene), bat = mkBat(); scene.add(bat);
+    const fgG = new THREE.Group(), fgM: THREE.Mesh[] = []; scene.add(fgG);
     const pool = new Pool(), actors: Actor[] = [], fxs: Fx[] = [];
     const hemi = new THREE.HemisphereLight("#9fb4e8", "#2a2438", 0.5), sun = new THREE.DirectionalLight("#cfe0ff", 2.2); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
     scene.add(hemi, sun, sun.target);
-    return { room, liv, kit, ext, bat, pool, actors, fxs, hemi, sun };
+    return { room, liv, kit, ext, bat, pool, actors, fxs, hemi, sun, fgG, fgM };
   }, [scene]);
   const fx = useMemo(() => ({ ink: new InkPass(scene, camera), lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }), bloom: makeBloom(), tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day) }), [camera, scene]);
   useEffect(() => () => fx.ink.dispose(), [fx]);
@@ -108,9 +109,12 @@ export const ShotScene: React.FC<{ view: View; ex?: Extra }> = ({ view, ex = {} 
       <primitive object={fx.ink} dispose={null} /><primitive object={fx.lens.pre} dispose={null} /><primitive object={fx.lens.main} dispose={null} />
       <primitive object={fx.bloom} dispose={null} /><primitive object={fx.tone} dispose={null} /><primitive object={fx.grade} dispose={null} />
     </></EffectComposer>), [fx]);
-  const cam = camera as THREE.PerspectiveCamera, { room, liv, kit, ext, bat, pool, actors, fxs, hemi, sun } = S;
+  const cam = camera as THREE.PerspectiveCamera, { room, liv, kit, ext, bat, pool, actors, fxs, hemi, sun, fgG, fgM } = S;
   cam.position.set(...view.pos); cam.up.set(0, 1, 0); cam.lookAt(...view.look); if (view.roll) cam.rotateZ(view.roll); if (ex.shake) cam.position.add(new THREE.Vector3(...ex.shake)); cam.fov = view.fov; cam.near = 0.08; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
   const focus = new THREE.Vector3(...(view.focus ?? view.look));
+  // foreground silhouettes close to the lens (out of focus = depth, like the reference shorts)
+  { const fg = view.fg ?? []; while (fgM.length < fg.length) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: "#05060a" })); fgG.add(m); fgM.push(m); }
+    fgM.forEach((m, i) => { const o = fg[i]; m.visible = !!o; if (o) { m.position.set(...o.p); m.scale.set(...o.s); m.rotation.set(0, 0, o.r ?? 0); m.material.color.set(o.c ?? "#05060a"); } }); }
   // sets: only the one in shot is visible
   room.root.visible = view.set === "bed"; liv.root.visible = view.set === "liv"; kit.root.visible = view.set === "kit"; ext.root.visible = view.set === "ext";
   room.ceiling.visible = view.ceiling !== false; room.southWall.visible = true; room.hand.visible = !!view.hand; room.hand.position.z = ex.handZ ?? 0; liv.ceiling.visible = view.set === "liv"; kit.ceiling.visible = view.set === "kit";
