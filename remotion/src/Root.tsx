@@ -11,7 +11,7 @@ import { BandKamraFilm, BANDKAMRA_FRAMES } from "./videos/bandkamra/BandKamra";
 import { GharArt, GHAR_FRAMES } from "./videos/gharmein/GharArt";
 import { GharFilm, FILM_FRAMES } from "./videos/gharmein/GharFilm";
 import { GharBoard, GHAR_FRAMES as GHAR_BOARD_FRAMES } from "./videos/gharmein/GharBoard";
-import { BandKamraShort1, BandKamraShort2, BandKamraShort3, SHORT1_FRAMES, SHORT2_FRAMES, SHORT3_FRAMES } from "./videos/bandkamra/BandKamraShorts";
+import { BandKamraShort1, BandKamraShort2, BandKamraShort3, BandKamraShort4, BandKamraShort5, BandKamraShort6, SHORT1_FRAMES, SHORT2_FRAMES, SHORT3_FRAMES, SHORT4_FRAMES, SHORT5_FRAMES, SHORT6_FRAMES } from "./videos/bandkamra/BandKamraShorts";
 
 export const Root: React.FC = () => (
   <>
@@ -33,6 +33,9 @@ export const Root: React.FC = () => (
     <Composition id="BandKamraShort1" component={BandKamraShort1} durationInFrames={SHORT1_FRAMES} fps={24} width={1080} height={1920} />
     <Composition id="BandKamraShort2" component={BandKamraShort2} durationInFrames={SHORT2_FRAMES} fps={24} width={1080} height={1920} />
     <Composition id="BandKamraShort3" component={BandKamraShort3} durationInFrames={SHORT3_FRAMES} fps={24} width={1080} height={1920} />
+    <Composition id="BandKamraShort4" component={BandKamraShort4} durationInFrames={SHORT4_FRAMES} fps={24} width={1080} height={1920} />
+    <Composition id="BandKamraShort5" component={BandKamraShort5} durationInFrames={SHORT5_FRAMES} fps={24} width={1080} height={1920} />
+    <Composition id="BandKamraShort6" component={BandKamraShort6} durationInFrames={SHORT6_FRAMES} fps={24} width={1080} height={1920} />
     <Composition id="GharArt" component={GharArt} durationInFrames={GHAR_FRAMES} fps={24} width={1920} height={1080} />
     <Composition id="GharFilm" component={GharFilm} durationInFrames={FILM_FRAMES} fps={24} width={1920} height={1080} />
     <Composition id="GharFilm2K" component={GharFilm} durationInFrames={FILM_FRAMES} fps={24} width={2560} height={1440} />

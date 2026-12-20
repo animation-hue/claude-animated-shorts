@@ -1,7 +1,7 @@
 # Audio for the 3 vertical promo Shorts of "स्कूल का बंद कमरा": continuous narration (narrator voice, no gaps), the
 # film's own dialogue cut from its takes (Riya / Principal), dense horror sound design (ElevenLabs SFX: stings,
 # risers, whispers, laughter, bones, bangs, knocks, bell, heartbeat, drone) and the shared call-to-action line.
-# Writes short{1,2,3}.wav + .mp3 and timeline.json (the picture follows these beats). -14 LUFS, -1 dBTP (mobile).
+# Writes short{1..6}.wav + .mp3 and timeline.json (the picture follows these beats). -14 LUFS, -1 dBTP (mobile).
 import json, os, shutil, subprocess, sys
 import numpy as np
 import soundfile as sf
@@ -33,6 +33,8 @@ def ghost(x, mix=0.5, rt=2.6):
 
 # dialogue from the film takes (seconds inside each take, from the scribe word timings)
 LINES = {
+    "R2": lambda: ghost(take("R", 3.50, 6.54), 0.5),               # सर... हमें बाहर निकालिए!
+    "R3": lambda: ghost(take("R", 7.10, 8.95), 0.55, 3.0),         # सर... आज तो दरवाजा खोल दीजिए...
     "R4": lambda: ghost(take("R", 9.52, 12.72), 0.45),             # सर... आप भी मुझे छोड़कर चले जाएंगे?
     "R5": lambda: ghost(take("R", 12.96, 16.19), 0.55),            # मैं पंद्रह साल से यहीं इंतजार कर रही हूं...
     "R7": lambda: ghost(take("R", 22.96, 25.68), 0.5),             # सर... आज रात फिर मिलेंगे।
@@ -68,7 +70,7 @@ def short(spec):
     D = spec["dur"]; N = ns(D)
     voice = np.zeros((2, N)); fx = np.zeros((2, N)); beats = []
     for name, t, gain in spec["voice"]:
-        x = wav(os.path.join(SRC, name + ".wav"))[0] if name in ("nar1", "nar2", "nar3", "cta") else LINES[name]()
+        x = wav(os.path.join(SRC, name + ".wav"))[0] if name in ("nar1", "nar2", "nar3", "nar4", "nar5", "nar6", "cta") else LINES[name]()
         x = st(x) * dbg(-16.0 - integrated(st(x)) + gain)
         place(voice, x, t); beats.append({"id": name, "start": round(t, 2), "end": round(t + x.shape[1] / SR, 2)})
     for kind, *a in spec["fx"]:
@@ -110,6 +112,21 @@ SPECS = {
         "fx": [("hit", "bell", 0.0, -15), ("hit", "sting", 0.05, -16), ("bed", "drone", 0, 24.6, -23), ("hit", "creak", 4.4, -20),
                ("hit", "bones", 8.4, -18), ("bed", "flicker", 8.4, 13.0, -24), ("bed", "heartbeat", 9.6, 14.2, -21), ("bed", "whispers", 5.0, 13.8, -26),
                ("hit", "riser", 11.6, -18), ("hit", "sting", 14.55, -12), ("hit", "ghost_laugh", 15.0, -17, -0.2), ("hit", "kids_laugh", 21.5, -26, 0.3)]},
+    4: {"dur": 28.8,
+        "voice": [("nar4", 0.4, 0), ("R3", 19.9, -6), ("cta", 22.1, 0)],
+        "fx": [("hit", "bell", 0.0, -22), ("bed", "drone", 0, 28.8, -24), ("hit", "sting", 0.1, -17), ("bed", "wind", 6.0, 14.0, -26), ("hit", "creak", 8.0, -24),
+               ("bed", "heartbeat", 10.0, 20.0, -22), ("hit", "run_steps", 11.4, -25), ("bed", "flicker", 14.5, 18.5, -24), ("bed", "whispers", 15.5, 20.0, -25),
+               ("hit", "riser", 16.2, -19), ("hit", "knock3", 18.1, -16), ("hit", "bang", 19.0, -17), ("hit", "sting", 19.8, -14), ("hit", "ghost_laugh", 26.0, -21, 0.3)]},
+    5: {"dur": 29.4,
+        "voice": [("nar5", 0.4, 0), ("R2", 20.4, -5), ("cta", 22.7, 0)],
+        "fx": [("hit", "knock3", 0.0, -14), ("hit", "bang", 1.2, -18), ("bed", "drone", 0, 29.4, -24), ("bed", "school_day", 2.8, 7.0, -26), ("hit", "bell", 4.0, -20),
+               ("lull", 7.0, 15.0, -27), ("bed", "wind", 7.0, 12.0, -27), ("bed", "heartbeat", 11.0, 20.6, -22), ("bed", "whispers", 12.0, 17.0, -26),
+               ("hit", "kids_laugh", 15.0, -27, -0.4), ("hit", "creak", 17.0, -20), ("hit", "riser", 18.0, -19), ("hit", "sting", 20.35, -15), ("hit", "ghost_laugh", 27.0, -21, -0.3)]},
+    6: {"dur": 26.8,
+        "voice": [("nar6", 0.4, 0), ("R7", 14.9, -8), ("R9", 17.2, 1), ("cta", 20.1, 0)],
+        "fx": [("hit", "slide", 0.0, -17), ("bed", "drone", 0, 26.8, -24), ("bed", "flicker", 6.0, 12.0, -25), ("lull", 2.5, 9.0, -27), ("hit", "creak", 4.0, -24),
+               ("bed", "heartbeat", 8.0, 17.0, -22), ("bed", "whispers", 10.0, 15.0, -25), ("hit", "riser", 12.6, -19), ("hit", "kids_laugh", 14.2, -23, 0.4),
+               ("hit", "sting", 17.1, -12), ("hit", "bones", 17.1, -17), ("hit", "ghost_laugh", 17.8, -18, -0.2), ("hit", "kids_laugh", 24.0, -27, 0.3)]},
 }
 
 if __name__ == "__main__":

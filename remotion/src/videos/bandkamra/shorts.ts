@@ -1,11 +1,11 @@
 // @ts-nocheck
-// The 3 vertical promo Shorts (1080 x 1920, 24 fps) of "स्कूल का बंद कमरा": the film's Style A painters seen through a
+// The 6 vertical promo Shorts (1080 x 1920, 24 fps) of "स्कूल का बंद कमरा": the film's Style A painters seen through a
 // 9:16 camera, timed to the approved Short audio (shorts/bandkamra/shorts/audio/timeline.json).
 import * as S from "./scenes";
 const { A } = S;
 const person = A.person;
 export const FPS = 24;
-export const SHORT_DUR = { 1: 24.8, 2: 26.2, 3: 24.6 };
+export const SHORT_DUR = { 1: 24.8, 2: 26.2, 3: 24.6, 4: 28.8, 5: 29.4, 6: 26.8 };
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const sm = (x) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -55,6 +55,36 @@ const SHORTS: Record<number, Shot[]> = {
       person(g, 960, 3060, 2900, "ghost", "stand", "laugh", { clear: true, talk: Math.max(0.35, flap(t, 14.6, 16.9)) }); }); }, "scare"],
     [17.4, (g, t, u) => BLACK(g, clamp01(1 - (t - 22.5) / 2)), "black"],
   ],
+  4: [
+    [0, (g, t, u) => vcam(g, 1050, 560, lerp(1.25, 1.45, sm(u)), 0, () => { S.office(g, { principal: false, amit: false, key: true }); S.day(); person(g, 960, 170 + 2700, 2700, "principal", "stand", "fear", { talk: flap(t, 0.6, 3.4), blink: blink(t, 2) }); }), "day"],
+    [3.8, (g, t, u) => vcam(g, 1240, 470, lerp(1.2, 1.5, sm(u)), 0, () => S.extNight(g, { lit: t >= 5.2, drift: t * 8, sway: 0.03 * Math.sin(t) })), "night"],
+    [7.6, (g, t, u) => { const k = lerp(0.1, 0.6, u); vcam(g, 640 + 520 * k + 70, 1080 - 312 * k - 400, 1.05, -0.05, () => S.stairs(g, { k, aopt: { step: t * 1.4, blink: blink(t, 1) } })); }, "night"],
+    [11.6, (g, t, u) => vcam(g, 960, 470 + 6 * Math.sin(t * 1.3), lerp(1.1, 1.6, sm(u)), 0.01 * Math.sin(t * 0.7), () => S.corr(g)), "night"],
+    [15.0, (g, t, u) => vcam(g, 960, 520, lerp(1.1, 1.4, sm(u)), 0, () => S.door(g, { light: true })), "door"],
+    [18.0, (g, t, u) => { const hits = [18.1, 19.0, 19.8], h = hits.reduce((a, x) => a + (t >= x && t < x + 0.4 ? 1 - (t - x) / 0.4 : 0), 0);
+      vcam(g, 960 + kick(t, hits, 22), 520, lerp(1.3, 1.5, u), 0.03 * h * Math.sin(t * 50), () => S.door(g, { light: true, shake: 24 * h * Math.sin(t * 80), knock: h > 0.6 })); }, "night"],
+    [21.0, (g, t, u) => { BLACK(g, 1); const a = clamp01(1 - (t - 23.5) / 2.5) * 0.5; if (a > 0) vcam(g, 960, 520, lerp(0.92, 1.0, u), 0.05, () => { g.globalAlpha = a; S.night(); S.horror(g, 960, 600, 1300); person(g, 960, 3060, 2900, "ghost", "stand", "hollow", { clear: true }); g.globalAlpha = 1; }); }, "black"],
+  ],
+  5: [
+    [0, (g, t, u) => { const hits = [0.0, 1.2, 2.3], h = hits.reduce((a, x) => a + (t >= x && t < x + 0.4 ? 1 - (t - x) / 0.4 : 0), 0);
+      vcam(g, 960 + kick(t, hits, 10), 520, 1.35, 0.02 * h * Math.sin(t * 50), () => S.door(g, { shake: 14 * h * Math.sin(t * 80), knock: h > 0.6 })); }, "night"],
+    [3.2, (g, t, u) => vcam(g, lerp(700, 800, u), 780, 1.35, 0, () => S.classroom(g)), "memory"],
+    [7.2, (g, t, u) => vcam(g, 1240, 470, lerp(1.2, 1.6, sm(u)), 0, () => S.extNight(g, { lit: false, drift: t * 8, sway: 0.03 * Math.sin(t) })), "night"],
+    [11.2, (g, t, u) => vcam(g, 960, 640, lerp(1.2, 1.4, sm(u)), 0, () => S.locked(g)), "memory"],
+    [15.6, (g, t, u) => vcam(g, 960, 470 + 6 * Math.sin(t * 1.3), lerp(1.1, 1.5, sm(u)), -0.02 * Math.sin(t), () => S.corr(g)), "night"],
+    [19.4, (g, t, u) => { const op = sm((t - 19.8) / 1.4); vcam(g, lerp(960, 1130, op), 520, lerp(1.1, 1.3, sm(u)), 0, () => S.door(g, { open: op, light: true })); }, "door"],
+    [22.7, (g, t, u) => { BLACK(g, 1); const a = clamp01(1 - (t - 25.5) / 2.5) * 0.45; if (a > 0) vcam(g, 960, 520, lerp(0.92, 1.0, u), -0.05, () => { g.globalAlpha = a; S.night(); S.horror(g, 960, 600, 1300); person(g, 960, 3060, 2900, "ghost", "stand", "hollow", { clear: true }); g.globalAlpha = 1; }); }, "black"],
+  ],
+  6: [
+    [0, (g, t, u) => vcam(g, 1300, 600, lerp(1.2, 1.35, sm(u)), 0.03, () => S.diary(g, { newLine: 0 })), "night"],
+    [2.6, (g, t, u) => vcam(g, 960, 560, lerp(1.0, 1.15, sm(u)), 0.02 * Math.sin(t * 2.5), () => { S.corr(g); S.night(); person(g, 960, 170 + 2700, 2700, "amit", "stand", "fear", { blink: blink(t, 1) }); }), "night"],
+    [6.0, (g, t, u) => vcam(g, 1300, 560, lerp(1.1, 1.3, u), -0.03, () => S.diary(g, { newLine: 0 })), "night"],
+    [10.0, (g, t, u) => vcam(g, 1300, 560, lerp(1.2, 1.45, u), -0.04, () => S.diary(g, { newLine: clamp01((t - 10.3) / 2.8) })), "night"],
+    [14.2, (g, t, u) => vcam(g, 960 + kick(t, [14.2], 8), 520, 1.0, 0.1, () => headTurn(g, t, 14.4, 960, flick(t) * 0.5)), "night"],
+    [17.1, (g, t, u) => { const pop = sm((t - 17.1) / 0.22); BLACK(g); vcam(g, 960 + kick(t, [17.1, 17.9], 28), 540, lerp(0.5, 1.0, pop) + 0.03 * (t - 17.4), 0.08 + 0.01 * Math.sin(t * 40), () => { S.night(); S.horror(g, 960, 600, 1300);
+      person(g, 960, 3060, 2900, "ghost", "stand", "laugh", { clear: true, talk: Math.max(0.35, flap(t, 17.2, 19.4)) }); }); }, "scare"],
+    [19.8, (g, t, u) => BLACK(g, clamp01(1 - (t - 25) / 1.8)), "black"],
+  ],
 };
 export const shortFrames = (n) => Math.ceil(SHORT_DUR[n] * FPS);
 
@@ -76,5 +106,5 @@ export function drawShort(g: CanvasRenderingContext2D, n: number, f: number) {
   if (n === 1 && t > 22.4) { g.fillStyle = `rgba(0,0,0,${clamp01((t - 22.4) / 1.6).toFixed(3)})`; g.fillRect(0, 0, CW, CH); }
   // flash cuts on the scares
   const flash = (a) => { g.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; g.fillRect(0, 0, CW, CH); };
-  if ((n === 3 && t >= 14.55 && t < 14.65) || (n === 1 && t >= 17.9 && t < 17.98) || (n === 2 && t >= 0.15 && t < 0.22)) flash(0.85);
+  if ((n === 3 && t >= 14.55 && t < 14.65) || (n === 1 && t >= 17.9 && t < 17.98) || (n === 2 && t >= 0.15 && t < 0.22) || (n === 4 && t >= 19.8 && t < 19.88) || (n === 5 && t >= 20.35 && t < 20.43) || (n === 6 && t >= 17.1 && t < 17.18)) flash(0.85);
 }
