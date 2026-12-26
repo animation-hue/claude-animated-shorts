@@ -41,7 +41,7 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm", o = {}) {
   const kid = who === "riya" || who === "ghost" || who === "boy", ghost = who === "ghost", boy = who === "boy";
   const u = Hh / 100;
   const y = (f) => feet - f * Hh;
-  const skin = ghost ? "#c9d4d2" : boy ? (o.skin ?? "#c98d66") : who === "riya" ? (o.skin ?? "#dca07a") : who === "principal" ? "#b98060" : "#c98d66";
+  const skin = ghost ? "#c9d4d2" : boy ? (o.skin ?? "#c98d66") : who === "riya" ? (o.skin ?? "#dca07a") : who === "principal" ? "#b98060" : who === "ramu" ? "#9c6847" : "#c98d66";
   const skinSh = ghost ? "#7d9194" : shadeC(skin, 0.7);
   const off = 2.2 * u;
   const P = kid ? { head: 0.235, sh: 0.755, hip: 0.46, knee: 0.24, shw: 10.5, waist: 8, hw: 9 } : { head: 0.172, sh: 0.8, hip: 0.49, knee: 0.27, shw: 11.2, waist: 8.8, hw: 9.2 };
@@ -51,7 +51,7 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm", o = {}) {
   // ghost glow behind
   if (ghost && !SIL) { const gr = g.createRadialGradient(cx, y(0.55), 5, cx, y(0.55), Hh * 0.75); gr.addColorStop(0, "rgba(140,200,220,0.35)"); gr.addColorStop(1, "rgba(140,200,220,0)"); g.fillStyle = gr; g.fillRect(cx - Hh, feet - 1.4 * Hh, 2 * Hh, 1.6 * Hh); }
   // ---- legs + shoes
-  const pants = who === "amit" ? "#2f3440" : who === "principal" ? "#e6dfcc" : ghost ? "#8f9aa0" : "#f2f0ea";
+  const pants = who === "amit" ? "#2f3440" : who === "principal" ? "#e6dfcc" : who === "ramu" ? "#d6cfb8" : ghost ? "#8f9aa0" : "#f2f0ea";
   for (const s of [-1, 1]) {
     const lift = o.step !== undefined ? Math.max(0, Math.sin(o.step * Math.PI * 2 + (s > 0 ? Math.PI : 0))) * 3.2 * u : 0;
     const hx = cx + s * 4.6 * u, ax = cx + s * 5.4 * u, ay = y(0.035) - lift;
@@ -62,7 +62,7 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm", o = {}) {
     part(g, () => { g.ellipse(ax + s * 2.2 * u, feet - 1.6 * u - lift, 5 * u, 2.4 * u, 0, 0, 7); }, who === "principal" ? "#6b4a30" : "#1c1a20", { off: off * 0.5 });
   }
   // ---- arms (behind torso for hanging arms)
-  const sleeve = who === "amit" ? "#9cc0de" : who === "principal" ? "#ece6d4" : ghost ? "#cdd4d8" : "#f6f5f0";
+  const sleeve = who === "amit" ? "#9cc0de" : who === "principal" ? "#ece6d4" : who === "ramu" ? "#c9c2ab" : ghost ? "#cdd4d8" : "#f6f5f0";
   const armHang = (s) => { const S = [cx + s * P.shw * u, shY + 2.5 * u], E = [cx + s * (P.shw + 1.5) * u, y(kid ? 0.56 : 0.6)], Wr = [cx + s * (P.shw + 0.5) * u, y(kid ? 0.42 : 0.45)];
     limb(g, S, E, (3.4 + 3.0) * u, sleeve);
     if (kid) limb(g, [S[0] + s * 0.5 * u, S[1] + 8 * u], Wr, (2.4 + 2.1) * u, skin);
@@ -73,10 +73,11 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm", o = {}) {
   armHang(-1);
   if (pose === "stand") armHang(1); else front.push(1);
   // ---- torso / clothes
-  if (who === "principal") {
-    part(g, () => { g.moveTo(cx - P.shw * u, shY); g.lineTo(cx + P.shw * u, shY); g.lineTo(cx + 12 * u, y(0.27)); g.lineTo(cx - 12 * u, y(0.27)); g.closePath(); }, "#ece6d4", { off }); // kurta to the knees
-    part(g, () => { g.moveTo(cx - P.shw * u, shY); g.quadraticCurveTo(cx, shY - 1.5 * u, cx + P.shw * u, shY); g.lineTo(cx + P.waist * u, y(0.42)); g.lineTo(cx - P.waist * u, y(0.42)); g.closePath(); }, "#5e4430", { off }); // nehru jacket
-    if (!SIL) { for (let k = 0; k < 4; k++) ell(g, cx + 1 * u, shY + (4 + 7 * k) * u, 0.9 * u, 0.9 * u, "#d9b56a"); line(g, [[cx, shY + 1 * u], [cx, y(0.42)]], 1.2 * u, "#2a1e16"); }
+  if (who === "principal" || who === "ramu") {
+    part(g, () => { g.moveTo(cx - P.shw * u, shY); g.lineTo(cx + P.shw * u, shY); g.lineTo(cx + 12 * u, y(0.27)); g.lineTo(cx - 12 * u, y(0.27)); g.closePath(); }, who === "ramu" ? "#c9c2ab" : "#ece6d4", { off }); // kurta to the knees
+    if (who === "principal") part(g, () => { g.moveTo(cx - P.shw * u, shY); g.quadraticCurveTo(cx, shY - 1.5 * u, cx + P.shw * u, shY); g.lineTo(cx + P.waist * u, y(0.42)); g.lineTo(cx - P.waist * u, y(0.42)); g.closePath(); }, "#5e4430", { off }); // nehru jacket
+    if (who === "ramu" && !SIL) { part(g, () => { g.moveTo(cx - P.shw * u, shY - 1 * u); g.lineTo(cx - 2 * u, shY - 1 * u); g.lineTo(cx + 9 * u, y(0.5)); g.lineTo(cx + 3 * u, y(0.5)); g.closePath(); }, "#a8323a", { off: 1, lw: 1.6 }); for (let k = 0; k < 6; k++) line(g, [[cx - P.shw * u + k * 2.2 * u, shY], [cx + 1 * u + k * 1.6 * u, y(0.5)]], 0.6 * u, "#e8dcc0"); }
+    if (who === "principal" && !SIL) { for (let k = 0; k < 4; k++) ell(g, cx + 1 * u, shY + (4 + 7 * k) * u, 0.9 * u, 0.9 * u, "#d9b56a"); line(g, [[cx, shY + 1 * u], [cx, y(0.42)]], 1.2 * u, "#2a1e16"); }
   } else if (kid) {
     part(g, () => { g.moveTo(cx - P.shw * u, shY); g.lineTo(cx + P.shw * u, shY); g.lineTo(cx + P.waist * u, y(0.52)); g.lineTo(cx - P.waist * u, y(0.52)); g.closePath(); }, sleeve, { off });  // shirt
     if (boy) part(g, () => { g.moveTo(cx - P.waist * u, y(0.52)); g.lineTo(cx + P.waist * u, y(0.52)); g.lineTo(cx + 9.5 * u, y(0.33)); g.lineTo(cx + 1 * u, y(0.33)); g.lineTo(cx, y(0.4)); g.lineTo(cx - 1 * u, y(0.33)); g.lineTo(cx - 9.5 * u, y(0.33)); g.closePath(); }, "#273260", { off }); // navy shorts
@@ -116,7 +117,7 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm", o = {}) {
   }
   // ---- head: ears, plaits behind, the face shape, hair, features
   g.save(); if (o.hsx !== undefined) { g.translate(cx, hy); g.scale(Math.max(0.02, o.hsx), 1); g.translate(-cx, -hy); }
-  const hair = who === "principal" ? "#bdbac2" : ghost ? "#07060a" : "#16121a";
+  const hair = who === "principal" ? "#bdbac2" : who === "ramu" ? "#e8e6ea" : ghost ? "#07060a" : "#16121a";
   if (kid && !boy) for (const s of [-1, 1]) { // plaits
     const px = cx + s * hwid * 0.98;
     for (let k = 0; k < 5; k++) part(g, () => g.ellipse(px + s * 0.6 * k * u, hy + (2 + k * 3.6) * u, 2.3 * u, 2.6 * u, 0, 0, 7), hair, { off: 1, lw: 1.6, rim: !ghost });
@@ -133,7 +134,7 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm", o = {}) {
     g.bezierCurveTo(cx - hwid * 1.05, hy - 0.4 * hh, cx - hwid * 0.95, headTop, cx, headTop); };
   part(g, headPath, skin, { off: off * 0.9, shade: skinSh, lw: INKW });
   // hair
-  if (who === "principal") {
+  if (who === "principal" || who === "ramu") {
     if (!SIL) { for (const s of [-1, 1]) part(g, () => { g.moveTo(cx + s * hwid * 1.02, hy - 0.1 * hh); g.quadraticCurveTo(cx + s * hwid * 1.15, hy - 0.6 * hh, cx + s * hwid * 0.7, hy - 0.75 * hh); g.quadraticCurveTo(cx + s * hwid * 0.85, hy - 0.3 * hh, cx + s * hwid * 0.92, hy + 0.15 * hh); g.closePath(); }, hair, { off: 1, lw: 1.6 });
       ell(g, cx - 0.3 * hwid, headTop + 0.25 * hh, 0.22 * hwid, 0.08 * hh, "rgba(255,255,255,0.28)", 0, -0.3);
       for (const k of [0, 1, 2]) qline(g, [cx - 0.4 * hwid, hy - (0.55 - 0.1 * k) * hh], [cx, hy - (0.6 - 0.1 * k) * hh], [cx + 0.4 * hwid, hy - (0.55 - 0.1 * k) * hh], 0.4 * hwid / 10, shadeC(skin, 0.75)); }
@@ -181,12 +182,12 @@ function person(g, cx, feet, Hh, who, pose = "stand", expr = "calm", o = {}) {
     else if (expr === "smile") qline(g, [cx - mw, my - 0.02 * hh], [cx, my + (ghost ? 0.05 : 0.1) * hh], [cx + mw, my - 0.02 * hh], 0.63 * fu, ghost ? "#2a2028" : "#5a1e28");
     else if (expr === "sad" || expr === "stern") qline(g, [cx - mw, my + 0.04 * hh], [cx, my - 0.04 * hh], [cx + mw, my + 0.04 * hh], 0.63 * fu, "#5a1e28");
     else qline(g, [cx - mw, my], [cx, my + 0.02 * hh], [cx + mw, my], 0.59 * fu, ghost ? "#2a2028" : "#6a2a30");
-    if (who === "principal") part(g, () => { g.moveTo(cx - 0.42 * hwid, my - 0.04 * hh); g.quadraticCurveTo(cx - 0.2 * hwid, my - 0.22 * hh, cx, my - 0.15 * hh); g.quadraticCurveTo(cx + 0.2 * hwid, my - 0.22 * hh, cx + 0.42 * hwid, my - 0.04 * hh); g.quadraticCurveTo(cx, my - 0.08 * hh, cx - 0.42 * hwid, my - 0.04 * hh); }, "#d8d4dc", { off: 1, lw: 1.4, rim: false });
+    if (who === "principal" || who === "ramu") part(g, () => { g.moveTo(cx - 0.42 * hwid, my - 0.04 * hh); g.quadraticCurveTo(cx - 0.2 * hwid, my - 0.22 * hh, cx, my - 0.15 * hh); g.quadraticCurveTo(cx + 0.2 * hwid, my - 0.22 * hh, cx + 0.42 * hwid, my - 0.04 * hh); g.quadraticCurveTo(cx, my - 0.08 * hh, cx - 0.42 * hwid, my - 0.04 * hh); }, "#d8d4dc", { off: 1, lw: 1.4, rim: false });
     // glasses
     if (who === "amit" || who === "principal") { for (const s of [-1, 1]) { g.beginPath(); g.roundRect(cx + s * ex - ew * 1.45, eyeY - eh * 1.7, ew * 2.9, eh * 3.1, 1.26 * fu); g.lineWidth = 0.55 * fu; g.strokeStyle = who === "principal" ? "#5a4a3a" : "#24242c"; g.stroke();
         g.beginPath(); g.moveTo(cx + s * ex - ew, eyeY - eh * 1.2); g.lineTo(cx + s * ex - ew * 0.4, eyeY - eh * 0.4); g.lineWidth = 0.34 * fu; g.strokeStyle = "rgba(255,255,255,0.45)"; g.stroke(); }
       line(g, [[cx - ex + ew * 1.45, eyeY - eh * 0.6], [cx + ex - ew * 1.45, eyeY - eh * 0.6]], 0.50 * fu, "#24242c"); }
-    if (who === "principal") for (const k of [0, 1]) qline(g, [cx + (0.55 + 0.1 * k) * hwid, eyeY + 0.05 * hh], [cx + (0.7 + 0.1 * k) * hwid, eyeY], [cx + (0.75 + 0.1 * k) * hwid, eyeY - 0.08 * hh], 0.29 * fu, shadeC(skin, 0.7));
+    if (who === "principal" || who === "ramu") for (const k of [0, 1]) qline(g, [cx + (0.55 + 0.1 * k) * hwid, eyeY + 0.05 * hh], [cx + (0.7 + 0.1 * k) * hwid, eyeY], [cx + (0.75 + 0.1 * k) * hwid, eyeY - 0.08 * hh], 0.29 * fu, shadeC(skin, 0.7));
     if (expr === "fear") for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * 0.85 * hwid, hy - 0.5 * hh); g.quadraticCurveTo(cx + s * 0.92 * hwid, hy - 0.35 * hh, cx + s * 0.86 * hwid, hy - 0.28 * hh); g.quadraticCurveTo(cx + s * 0.8 * hwid, hy - 0.35 * hh, cx + s * 0.85 * hwid, hy - 0.5 * hh); g.fillStyle = "#a9d8f2"; g.fill(); }
   }
   // ghost: hair strands hanging over the face
