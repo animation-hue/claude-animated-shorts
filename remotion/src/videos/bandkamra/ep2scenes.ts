@@ -21,9 +21,13 @@ function classNight(g, o = {}) {
   rect(g, 1560, 130, 300, 360, "#0e1e30", 8); for (let k = 1; k < 3; k++) line(g, [[1560 + k * 100, 130], [1560 + k * 100, 490]], 5);
   g.save(); g.globalAlpha = 0.16; poly(g, [[1560, 140], [1860, 140], [1500, 1080], [700, 1080]], "#bcd8f0"); g.restore();
   board(g, { write: o.write });
-  const rows = [[640, 0.7, [420, 760, 1100, 1440]], [790, 0.9, [300, 700, 1100, 1500]], [960, 1.15, [200, 640, 1080, 1520]]]; let n = 0;
-  rows.forEach(([y, k, xs]) => xs.forEach((x) => { bench(g, x, y, 330 * k, k); if (o.chalk !== undefined && n / 12 < o.chalk) chalk(g, "13", x, y + 34 * k, 46 * k, -0.06 + 0.04 * ((n * 7) % 5), 0.85); n++; }));
-  if (o.riya) { const rx = o.rx ?? 1100; if (o.horror !== false) S.horror(g, rx, 700, 520); person(g, rx, 1000, 400, "ghost", "stand", o.rexpr ?? "smile"); bench(g, rx, 790, 330 * 0.9, 0.9); rect(g, rx - 140, 852, 280, 170, "#34261b", 4); }
+  const rows = o.kids ? [[690, 0.8, [260, 640, 1480, 1780]], [930, 1.15, [300, 700, 1100, 1500]]] : [[640, 0.7, [420, 760, 1100, 1440]], [790, 0.9, [300, 700, 1100, 1500]], [960, 1.15, [200, 640, 1080, 1520]]]; let n = 0;
+  rows.forEach(([y, k, xs], ri) => xs.forEach((x) => { const gap = ri === 1 && x === 1100;
+    if (o.kids && !gap) { const hk = 440 * k, fy = y + 0.52 * hk, sk = ["#c98d66", "#b97a52", "#d09a70", "#c08660"][(n * 3) % 4]; person(g, x, fy, hk, "boy", "stand", o.kexpr ?? "calm", { skin: sk }); bench(g, x, y, 330 * k, k); rect(g, x - 140 * k, y + 62 * k, 280 * k, fy - y - 62 * k + 10, "#34261b", 4); }
+    else bench(g, x, y, 330 * k, k); if (o.chalk !== undefined && n / 12 < o.chalk) chalk(g, "13", x, y + 34 * k, 46 * k, -0.06 + 0.04 * ((n * 7) % 5), 0.85); n++; }));
+  if (o.spot) { g.save(); g.globalAlpha = 0.5; poly(g, [[1000, 0], [1200, 0], [1330, 1000], [870, 1000]], "#e8f0ff"); g.restore(); glow(g, 1100, 880, 520, "rgba(235,245,255,0.35)"); }
+  if (o.riya) { const rx = o.rx ?? 1100; if (o.kids) { if (o.horror !== false) S.horror(g, rx, 820, 560); person(g, rx, 930 + 0.52 * 506, 506, "ghost", "stand", o.rexpr ?? "smile"); bench(g, rx, 930, 330 * 1.15, 1.15); rect(g, rx - 161, 1001, 322, 540 * 0.52, "#34261b", 4); }
+    else { if (o.horror !== false) S.horror(g, rx, 700, 520); person(g, rx, 1000, 400, "ghost", "stand", o.rexpr ?? "smile"); bench(g, rx, 790, 330 * 0.9, 0.9); rect(g, rx - 140, 852, 280, 170, "#34261b", 4); } }
   if (o.amit) { person(g, o.ax ?? 330, 1180, 820, "amit", o.apose ?? "diary", o.aexpr ?? "calm"); }
   if (o.fl) { g.fillStyle = `rgba(0,0,0,${o.fl})`; g.fillRect(0, 0, W, H); }
 }
